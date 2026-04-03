@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Bubble</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2300ddaa'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='16' font-weight='bold'>b</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#e8f7f2;--pn:#ffffff;--sf:#f0faf6;--sfH:#e1f5ee;--ac:#00c896;--acL:rgba(0,200,150,.12);--tx:#1a2e24;--t2:#3a5848;--t3:#5a7a6a;--bd:#c8ddd6;--bdL:rgba(0,40,20,.06);--dn:#e84444;--wn:#e8a020;--ov:rgba(0,0,0,.32);--grad:linear-gradient(160deg,#00ee77,#00ddaa 50%,#00ccdd);--gd:linear-gradient(135deg,#00d4a1,#00ccdd);--glass:rgba(255,255,255,.12);--glb:rgba(255,255,255,.2);--ft:'Outfit',sans-serif;--fd:'Bungee',sans-serif;--sh:0 2px 12px rgba(0,60,30,.08);--hd:linear-gradient(150deg,#00ee77,#00ddaa 50%,#00ccdd)}
+[data-theme="dark"]{--bg:#0d1f16;--pn:#132a1e;--sf:#183624;--sfH:#1e422c;--tx:#e4f0ea;--t2:#8aaa98;--t3:#5a7a6a;--bd:#1e4030;--bdL:rgba(0,60,30,.3);--ov:rgba(0,0,0,.48);--sh:0 4px 20px rgba(0,0,0,.3);--hd:linear-gradient(150deg,#006644,#004d33)}
+*{box-sizing:border-box;margin:0;padding:0}html,body,#root{height:100%;width:100%;overflow:hidden}
+body{font-family:var(--ft);background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+input,textarea,button,select{font-family:var(--ft)}::placeholder{color:var(--t3)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.06);border-radius:3px}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes msgPop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+#bubbleLoader{position:fixed;inset:0;z-index:9000;background:#fff;overflow:hidden}
+#bubbleLoader.done{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.bl-w{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;font-family:var(--fd);font-size:clamp(2rem,7vw,4.5rem);background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-transform:lowercase;opacity:0;white-space:nowrap}
+.bl-b{position:absolute;bottom:0;left:0;transform:translate(-50%,50%);width:0;height:0;border-radius:50%;background:var(--grad);z-index:3;opacity:0}
+.bl-t{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);z-index:5;font-family:var(--fd);font-size:clamp(3rem,12vw,8rem);color:#fff;text-transform:lowercase;opacity:0;white-space:nowrap}
+.bl-btn{position:absolute;top:62%;left:50%;transform:translate(-50%,0);z-index:6;opacity:0;transition:opacity .4s}
+.bl-btn button{padding:14px 48px;border-radius:50px;border:none;background:#fff;color:#333;font-family:var(--ft);font-size:16px;font-weight:700;box-shadow:0 4px 24px rgba(0,0,0,.15);cursor:pointer}
+.mention{color:var(--ac);font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bubbleLoader"><div class="bl-w" id="blW">welcome two</div><div class="bl-b" id="blB"></div><div class="bl-t" id="blT">bubble</div><div class="bl-btn" id="blBtn"><button onclick="(function h(){var r=document.getElementById('root');if(r&amp;&amp;r.children.length>0){document.getElementById('bubbleLoader').classList.add('done');setTimeout(function(){document.getElementById('bubbleLoader').style.display='none'},600)}else{setTimeout(h,200)}})()">Continue</button></div></div>
+<div id="root"></div>
+<script>
+(function(){function ease(t){return 1-Math.pow(1-t,3)}function anim(d,dl,fn){setTimeout(function(){var s=performance.now();(function tick(n){var p=Math.min((n-s)/d,1);fn(p);if(p<1)requestAnimationFrame(tick)})(performance.now())},dl)}var w=document.getElementById('blW'),b=document.getElementById('blB'),t=document.getElementById('blT'),btn=document.getElementById('blBtn'),sz=Math.max(innerWidth,innerHeight)*2.8;anim(500,300,function(p){var e=ease(p);w.style.opacity=e;w.style.transform='translate(-50%,-50%) scale('+(0.9+0.1*e)+')'});setTimeout(function(){b.style.opacity='1'},1400);anim(1200,1400,function(p){var e=ease(p);var s=sz*e;b.style.width=s+'px';b.style.height=s+'px'});anim(600,2400,function(p){var e=ease(p);t.style.opacity=e;t.style.transform='translate(-50%,-50%) scale('+(0.85+0.15*e)+')'});setTimeout(function(){btn.style.opacity='1'},3200);try{if(localStorage.getItem('b_user')){(function w(){var r=document.getElementById('root');if(r&&r.children.length>0){document.getElementById('bubbleLoader').classList.add('done');setTimeout(function(){document.getElementById('bubbleLoader').style.display='none'},600)}else{setTimeout(w,300)}})()}}catch(e){}})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useRef,useMemo,useCallback}=React;
+/* ═══ FIREBASE + HELPERS ═══ */
+const DB="https://bubble-v2-default-rtdb.asia-southeast1.firebasedatabase.app";
+const fb={get:async p=>{try{const r=await fetch(DB+"/"+p+".json");return await r.json()}catch(e){return null}},set:async(p,v)=>{try{await fetch(DB+"/"+p+".json",{method:"PUT",body:JSON.stringify(v)})}catch(e){}},del:async p=>{try{await fetch(DB+"/"+p+".json",{method:"DELETE"})}catch(e){}},patch:async(p,v)=>{try{await fetch(DB+"/"+p+".json",{method:"PATCH",body:JSON.stringify(v)})}catch(e){}}};
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("b_"+k))||d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("b_"+k,JSON.stringify(v))}catch(e){}},del:k=>localStorage.removeItem("b_"+k)};
+const mkid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const ts=()=>new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
+const ago=t=>{if(!t)return"";const d=Date.now()-t;if(d<60000)return"now";if(d<3600000)return Math.floor(d/60000)+"m";if(d<86400000)return Math.floor(d/3600000)+"h";return Math.floor(d/86400000)+"d"};
+const hue=n=>[...(n||"?")].reduce((a,c)=>a+c.charCodeAt(0)*31,0)%360;
+const getCID=()=>localStorage.getItem("b_cid")||"";const setCID=v=>{localStorage.setItem("b_cid",v);fb.set("config/clientId",v)};
+const QR=["👍","❤️","😂","😮","😢","🙏","🔥","🎉"];
+const EDIT_WINDOW=900000;
+const DEL_WINDOW=216000000; // 60 hours like WhatsApp
+
+/* ═══ PRIMITIVES ═══ */
+const Sp=({s=16,c="#fff"})=><div style={{width:s,height:s,border:"2px solid "+c+"22",borderTopColor:c,borderRadius:"50%",animation:"spin .5s linear infinite"}}/>;
+function Av({src,name,size=42,online}){const inner=src?<img src={src} alt="" style={{width:size,height:size,borderRadius:"50%",objectFit:"cover"}}/>:<div style={{width:size,height:size,borderRadius:"50%",background:"linear-gradient(135deg,hsl("+hue(name)+",50%,38%),hsl("+(hue(name)+40)%360+",50%,48%))",display:"flex",alignItems:"center",justifyContent:"center",fontSize:size*.32,fontWeight:700,color:"#fff"}}>{(name||"?").slice(0,2).toUpperCase()}</div>;return<div style={{position:"relative",flexShrink:0}}>{inner}{online!==undefined&&<div style={{position:"absolute",bottom:0,right:0,width:size*.24,height:size*.24,borderRadius:"50%",background:online?"#44cc66":"#666",border:"2px solid var(--pn)"}}/>}</div>}
+const Toast=({m,done})=>{useEffect(()=>{const t=setTimeout(done,2500);return()=>clearTimeout(t)},[]);return<div style={{position:"fixed",bottom:28,left:"50%",transform:"translateX(-50%)",background:"var(--pn)",border:"1px solid var(--bd)",padding:"10px 20px",borderRadius:14,fontSize:13,fontWeight:500,zIndex:9999,boxShadow:"var(--sh)",animation:"fadeUp .2s ease",whiteSpace:"nowrap"}}>{m}</div>};
+const Typing=()=><div style={{display:"inline-flex",gap:3,padding:"8px 12px",background:"var(--sf)",borderRadius:16,marginBottom:4}}>{[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:"var(--ac)",animation:"pulse .8s "+i*.2+"s infinite"}}/>)}</div>;
+function Mod({children,onClose}){return<div style={{position:"fixed",inset:0,background:"var(--ov)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:16,animation:"fadeIn .15s"}} onClick={onClose}><div onClick={e=>e.stopPropagation()} style={{background:"var(--pn)",borderRadius:20,padding:20,width:"100%",maxWidth:440,maxHeight:"85vh",overflowY:"auto",border:"1px solid var(--bd)",animation:"scaleIn .15s"}}>{children}</div></div>}
+// Render @mentions in text
+function MsgText({text,members,onTap}){if(!text)return null;const parts=text.split(/(@\w+)/g);return<span>{parts.map((p,i)=>{if(p.startsWith("@")){const name=p.slice(1);const found=members?.find(m=>(m.name||"").toLowerCase()===name.toLowerCase());return<span key={i} className="mention" onClick={e=>{e.stopPropagation();if(found&&onTap)onTap(found)}}>{p}</span>}return p})}</span>}
+// Link preview detection
+function LinkPreview({text}){const urlRx=/(https?:\/\/[^\s]+)/g;const match=text?.match(urlRx);if(!match)return null;const url=match[0];const domain=url.replace(/https?:\/\//,"").split("/")[0];return<a href={url} target="_blank" rel="noopener" onClick={e=>e.stopPropagation()} style={{display:"block",background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:10,padding:"8px 10px",marginTop:6,textDecoration:"none"}}><div style={{fontSize:10,color:"var(--ac)",fontWeight:600}}>{domain}</div><div style={{fontSize:11,color:"var(--t2)",marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{url.slice(0,60)}{url.length>60?"...":""}</div></a>}
+
+const INTERESTS=["💬 Social","📚 Study","🎮 Gaming","🎵 Music","🎨 Art","💻 Tech","🏋️ Fitness","🍳 Food","📸 Photography","✈️ Travel","🎬 Movies","📖 Books","🔬 Science","⚽ Sports","🧘 Wellness","💼 Business","🌱 Nature","🎭 Culture","🐾 Animals","🏀 Basketball","🎾 Tennis","🏊 Swimming","🚗 Cars","✏️ Writing","🎤 Singing","💃 Dance","🧩 Puzzles","♟️ Chess","🎲 Board Games","🌍 Geography","🏛️ History","🎧 Podcasts","📺 Anime","🦸 Comics","🛹 Skateboarding","🧑‍🍳 Cooking","🍰 Baking","🎸 Guitar","🎹 Piano","💄 Beauty","👗 Fashion","📐 Design","🤖 AI","🔒 Cybersecurity","📱 Apps","🌌 Space","🧬 Biology","⚗️ Chemistry","🔢 Maths","🗣️ Debate","📰 News","🎯 Productivity","🧠 Psychology","💰 Finance","🏠 DIY","🌸 Gardening"];
+const EMOJIS=["chat","book","target","idea","lab","pen","art","cup","star","music","game","globe","rocket","code","heart","bolt","leaf","fire","gem"];
+const ICON_PATHS={
+  chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  book:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z",
+  target:"M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm0-6a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4z",
+  idea:"M9 18h6m-5 4h4M12 2a7 7 0 0 1 7 7c0 2.8-1.6 5.2-4 6.4V17H9v-1.6C6.6 14.2 5 11.8 5 9a7 7 0 0 1 7-7z",
+  lab:"M9 2v7.5L4.5 17A2 2 0 0 0 6.4 20h11.2a2 2 0 0 0 1.9-3L15 9.5V2M9 2h6M8 2h8",
+  pen:"M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z",
+  art:"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z",
+  cup:"M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zm4-7v3M8 1v3m4-3v3",
+  star:"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+  music:"M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  game:"M6 12h12M15 9l3 3-3 3M6 9l-3 3 3 3M12 7v2m0 6v2",
+  globe:"M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+  rocket:"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z",
+  code:"M16 18l6-6-6-6M8 6l-6 6 6 6",
+  heart:"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
+  bolt:"M13 2L3 14h9l-1 8 10-12h-9l1-8z",
+  leaf:"M17 8C8 10 5.9 16.17 3.82 22c3.49-2.79 6.87-5.48 9.18-8.46C13 18 11 21 11 21h3c1.38-3.67 4.13-9.58 3-13zM3.87 14.05C3.15 12.5 2 10 2 8s2.06-4.86 3.44-5.87",
+  fire:"M12 22c5.523 0 10-4.477 10-10 0-4.478-3-8.268-7-9.5C16 6.5 14 9 12 10c-3-2-4-6-4-6C5 6.5 2 10.5 2 14c0 4.418 4.477 8 10 8z",
+  gem:"M12 2L2 9l2 11h16l2-11L12 2zm0 0L7 9m5-7l5 7M2 9h20M7 9l2.5 11M17 9l-2.5 11M12 9v11"
+};
+function SpIcon({k,size=20,color="currentColor"}){const p=ICON_PATHS[k]||ICON_PATHS.chat;return<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={p}/></svg>}
+const EMOJI_MAP={"chat":"💬","book":"📖","target":"🎯","idea":"💡","lab":"🔬","pen":"✏️","art":"🎨","cup":"☕","star":"⭐","music":"🎵","game":"🎮","globe":"🌎","rocket":"🚀","code":"💻","heart":"❤️","bolt":"⚡","leaf":"🌿","fire":"🔥","gem":"💎"};
+/* ═══ ONBOARDING ═══ */
+function GS({children}){return<div style={{minHeight:"100vh",background:"var(--grad)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>{children}</div>}
+function GC({children}){return<div style={{background:"var(--glass)",backdropFilter:"blur(20px)",WebkitBackdropFilter:"blur(20px)",border:"1px solid var(--glb)",borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:440}}>{children}</div>}
+
+function AuthScreen({onLogin}){const[ld,setLd]=useState(false);const[err,setErr]=useState(null);const[cid,setCid]=useState(getCID());const[ci,setCi]=useState("");const[chk,setChk]=useState(!cid);const[showTerms,setShowTerms]=useState(false);
+useEffect(()=>{if(cid)return;(async()=>{const r=await fb.get("config/clientId");if(r){localStorage.setItem("b_cid",r);setCid(r)}setChk(false)})()},[]);
+const ok=cid&&cid.includes(".apps.googleusercontent.com");const saveCid=()=>{const v=ci.trim();if(!v.includes(".apps.googleusercontent.com")){setErr("Invalid");return}setCID(v);setCid(v);setErr(null)};
+const go=()=>{const k=getCID();if(!k)return;setLd(true);setErr(null);if(typeof google==="undefined"||!google?.accounts){setErr("SDK not loaded");setLd(false);return}try{google.accounts.oauth2.initTokenClient({client_id:k,scope:"openid email profile",callback:async t=>{if(t.error){setErr("Cancelled");setLd(false);return}try{const r=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+t.access_token}});const d=await r.json();onLogin({id:d.sub||mkid(),email:d.email,name:d.name||"User",photo:d.picture||null})}catch(e){setErr("Failed");setLd(false)}},error_callback:()=>{setErr("Closed");setLd(false)}}).requestAccessToken({prompt:"select_account"})}catch(e){setErr("Error");setLd(false)}};
+if(chk)return<GS><Sp s={30}/></GS>;
+return<GS><div style={{width:"100%",maxWidth:440,textAlign:"center",animation:"fadeUp .5s ease"}}><h1 style={{fontFamily:"var(--fd)",fontSize:"clamp(3rem,10vw,5rem)",color:"#fff",textTransform:"lowercase",marginBottom:4}}>bubble</h1><p style={{color:"rgba(255,255,255,.7)",fontSize:14,marginBottom:36}}>Where conversations come alive</p><GC>{err&&<div style={{background:"rgba(240,85,85,.15)",borderRadius:12,padding:"9px 12px",marginBottom:14,animation:"shake .3s"}}><span style={{color:"#fff",fontSize:12}}>⚠️ {err}</span></div>}{!ok?<div><p style={{color:"rgba(255,255,255,.6)",fontSize:12,marginBottom:12}}>Paste Google Client ID</p><input value={ci} onChange={e=>setCi(e.target.value)} placeholder="xxxxx.apps.googleusercontent.com" onKeyDown={e=>{if(e.key==="Enter")saveCid()}} style={{width:"100%",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.2)",borderRadius:12,padding:"12px",color:"#fff",fontSize:11,outline:"none",marginBottom:10}}/><button onClick={saveCid} style={{width:"100%",padding:13,borderRadius:14,border:"none",background:ci.trim()?"#fff":"rgba(255,255,255,.15)",color:ci.trim()?"#333":"rgba(255,255,255,.4)",fontSize:14,fontWeight:700}}>Save</button></div>:<><button onClick={go} disabled={ld} style={{width:"100%",padding:"14px",borderRadius:16,border:"none",background:"#fff",color:"#333",fontSize:15,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:10,boxShadow:"0 4px 20px rgba(0,0,0,.15)"}}>{ld?<><Sp s={16} c="#333"/> Signing in...</>:<><svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg> Continue with Google</>}</button></>}</GC><p style={{marginTop:16,fontSize:11,color:"rgba(255,255,255,.4)",cursor:"pointer"}} onClick={()=>setShowTerms(true)}>By signing in you agree to our <span style={{textDecoration:"underline",color:"rgba(255,255,255,.6)"}}>Terms & Conditions</span></p>{showTerms&&<div style={{position:"fixed",inset:0,background:"var(--ov)",zIndex:300,display:"flex",alignItems:"flex-end",justifyContent:"center",animation:"fadeIn .2s"}} onClick={()=>setShowTerms(false)}><div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:"20px 20px 0 0",padding:"20px",width:"100%",maxWidth:480,maxHeight:"80vh",overflowY:"auto",color:"#1a2e24"}}><h3 style={{fontSize:18,fontWeight:700,marginBottom:12}}>Terms & Conditions</h3><div style={{fontSize:13,lineHeight:1.8,color:"#4a6858"}}><p style={{marginBottom:10}}><b>1. Your Account.</b> You must sign in with Google. You are responsible for your account and all activity under it. Do not share your login.</p><p style={{marginBottom:10}}><b>2. Your Content.</b> Messages, photos, and files you share belong to you. By posting, you grant Bubble permission to display them within the app. Do not post illegal, harmful, or copyrighted content.</p><p style={{marginBottom:10}}><b>3. Privacy.</b> Bubble stores your name, email, photo (from Google), nickname, phone (optional), and interests. Messages are stored on Firebase servers. Admins can view messages in their groups.</p><p style={{marginBottom:10}}><b>4. Community Rules.</b> Be respectful. No harassment, hate speech, spam, or NSFW content. Group admins can ban users who break rules. Bubble admins can delete any group or user.</p><p style={{marginBottom:10}}><b>5. Data.</b> Your data may be deleted if you or an admin resets the app. Bubble does not guarantee data backup or recovery. Use at your own risk.</p><p style={{marginBottom:10}}><b>6. No Warranty.</b> Bubble is provided as-is. We do not guarantee uptime, security, or data preservation. This is a student project.</p><p style={{marginBottom:10}}><b>7. Changes.</b> These terms may change at any time. Continued use means you accept the new terms.</p></div><button onClick={()=>setShowTerms(false)} style={{width:"100%",padding:14,borderRadius:14,border:"none",background:"linear-gradient(135deg,#00d4a1,#00ccdd)",color:"#fff",fontSize:15,fontWeight:700,marginTop:12}}>I Understand</button></div></div>}</div></GS>}
+
+function NicknameScreen({onDone}){const[n,setN]=useState("");return<GS><div style={{width:"100%",maxWidth:440,textAlign:"center",animation:"fadeUp .4s ease"}}><div style={{fontSize:48,marginBottom:12}}>👋</div><h2 style={{fontSize:24,fontWeight:700,color:"#fff",marginBottom:4}}>What should we call you?</h2><p style={{color:"rgba(255,255,255,.6)",fontSize:13,marginBottom:28}}>Pick a cool nickname</p><GC><input value={n} onChange={e=>setN(e.target.value.slice(0,20))} placeholder="Your awesome nickname..." autoFocus maxLength={20} style={{width:"100%",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.2)",borderRadius:14,padding:"14px 16px",color:"#fff",fontSize:16,fontWeight:600,outline:"none",textAlign:"center",marginBottom:14}}/><button onClick={()=>{if(n.trim().length>=2)onDone(n.trim())}} disabled={n.trim().length<2} style={{width:"100%",padding:14,borderRadius:14,border:"none",background:n.trim().length>=2?"#fff":"rgba(255,255,255,.15)",color:n.trim().length>=2?"#333":"rgba(255,255,255,.4)",fontSize:15,fontWeight:700}}>Continue</button></GC></div></GS>}
+function PhoneScreen({onDone}){const[ph,setPh]=useState("");return<GS><div style={{width:"100%",maxWidth:440,textAlign:"center",animation:"fadeUp .4s ease"}}><div style={{fontSize:48,marginBottom:12}}>📞</div><h2 style={{fontSize:24,fontWeight:700,color:"#fff",marginBottom:4}}>How can friends reach you?</h2><p style={{color:"rgba(255,255,255,.6)",fontSize:13,marginBottom:28}}>Optional — lets friends call you</p><GC><input value={ph} onChange={e=>setPh(e.target.value.replace(/[^0-9+\- ]/g,""))} placeholder="+91 9876543210" type="tel" style={{width:"100%",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.2)",borderRadius:14,padding:"14px",color:"#fff",fontSize:16,fontWeight:600,outline:"none",textAlign:"center",marginBottom:14,letterSpacing:1}}/><button onClick={()=>onDone(ph.trim())} style={{width:"100%",padding:14,borderRadius:14,border:"none",background:"#fff",color:"#333",fontSize:15,fontWeight:700,marginBottom:10}}>Continue</button><button onClick={()=>onDone("")} style={{width:"100%",padding:10,border:"none",background:"transparent",color:"rgba(255,255,255,.5)",fontSize:13,fontWeight:600}}>Skip</button></GC></div></GS>}
+function InterestsScreen({onDone}){const[sel,setSel]=useState(new Set());const tog=t=>setSel(p=>{const n=new Set(p);n.has(t)?n.delete(t):n.add(t);return n});return<GS><div style={{width:"100%",maxWidth:500,textAlign:"center",animation:"fadeUp .4s ease"}}><div style={{fontSize:48,marginBottom:12}}>🎯</div><h2 style={{fontSize:24,fontWeight:700,color:"#fff",marginBottom:4}}>Ready to discover!</h2><p style={{color:"rgba(255,255,255,.6)",fontSize:13,marginBottom:24}}>Choose 3+ things you love</p><div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",marginBottom:24,maxHeight:340,overflowY:"auto"}}>{INTERESTS.map(t=><button key={t} onClick={()=>tog(t)} style={{padding:"8px 16px",borderRadius:20,fontSize:13,fontWeight:600,border:sel.has(t)?"1.5px solid #fff":"1.5px solid rgba(255,255,255,.25)",background:sel.has(t)?"rgba(255,255,255,.22)":"rgba(255,255,255,.06)",color:sel.has(t)?"#fff":"rgba(255,255,255,.7)"}}>{t}</button>)}</div><button onClick={()=>{if(sel.size>=3)onDone([...sel])}} disabled={sel.size<3} style={{padding:"14px 48px",borderRadius:50,border:"none",background:sel.size>=3?"#fff":"rgba(255,255,255,.15)",color:sel.size>=3?"#333":"rgba(255,255,255,.4)",fontSize:15,fontWeight:700}}>Continue ({sel.size}/3+)</button></div></GS>}
+function WelcomeScreen({name,onDone}){useEffect(()=>{const t=setTimeout(onDone,3500);return()=>clearTimeout(t)},[]);return<GS><div style={{textAlign:"center",animation:"scaleIn .6s ease"}}><div style={{fontSize:64,marginBottom:16}}>🎉</div><h1 style={{fontFamily:"var(--fd)",fontSize:"clamp(1.4rem,5vw,2.4rem)",color:"#fff",textTransform:"lowercase",marginBottom:8}}>welcome, {name}</h1><p style={{fontFamily:"var(--fd)",fontSize:"clamp(1.8rem,7vw,3.2rem)",color:"#fff",textTransform:"lowercase",opacity:.8}}>to bubble</p></div></GS>}
+function TourScreen({onDone,spaces}){
+const[step,setStep]=useState(0);const[typed,setTyped]=useState("");const[joined,setJoined]=useState(false);const[loading,setLoading]=useState(false);
+const allUsers=spaces?spaces.find(sp=>sp.name==="All Users"&&sp.type==="community"):null;
+const steps=[
+  {id:"welcome",title:"Welcome to Bubble!",body:"Let's take 30 seconds to learn the basics. We'll guide you through your first action.",action:null,cta:"Let's go →"},
+  {id:"search",title:"Find communities",body:"The search bar at the top lets you find groups and communities. Tap the + button, then Discover.",action:null,cta:"Got it →"},
+  {id:"join",title:"Join 'All Users'",body:"Your first task: search for the All Users community and join it. This is where everyone connects.",action:"join",cta:joined?"Done! Continue →":"Waiting for you to join..."},
+  {id:"chat",title:"Start chatting",body:"Once you're in a community or group, tap it to open the chat. Type a message and tap send.",action:null,cta:"Makes sense →"},
+  {id:"groups",title:"Groups vs Communities",body:"Communities are public — anyone can join. Groups are private — you need an invite or admin approval.",action:null,cta:"Got it →"},
+  {id:"notifications",title:"Stay in the loop",body:"The bell icon shows invites, join requests, and important updates. Messages stay inside each chat.",action:null,cta:"Start using Bubble!"},
+];
+const cur=steps[step];
+const next=async()=>{if(cur.action==="join"&&!joined)return;if(step<steps.length-1)setStep(step+1);else onDone()};
+const tryJoin=async()=>{if(!allUsers||loading)return;setLoading(true);try{await fb.set("spaces/"+allUsers.id+"/members/"+window._bubbleUser?.id||"?",{id:window._bubbleUser?.id,name:window._bubbleUser?.nickname||window._bubbleUser?.name||"User",photo:window._bubbleUser?.photo||null,joinedAt:Date.now()});setJoined(true)}catch(e){}setLoading(false)};
+return<GS><div style={{width:"100%",maxWidth:440,animation:"fadeUp .4s ease"}}>
+<div style={{textAlign:"center",marginBottom:28}}>
+  <div style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:64,height:64,borderRadius:20,background:"rgba(255,255,255,.2)",marginBottom:16}}>
+    {step===0&&<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>}
+    {step===1&&<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>}
+    {step===2&&<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg>}
+    {step===3&&<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>}
+    {step===4&&<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>}
+    {step===5&&<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>}
+  </div>
+  <h2 style={{fontSize:22,fontWeight:700,color:"#fff",marginBottom:8}}>{cur.title}</h2>
+  <p style={{color:"rgba(255,255,255,.8)",fontSize:14,lineHeight:1.7,maxWidth:320,margin:"0 auto"}}>{cur.body}</p>
+</div>
+{cur.action==="join"&&<div style={{marginBottom:20}}>
+  {!joined?<GC><p style={{color:"rgba(255,255,255,.8)",fontSize:13,marginBottom:12,textAlign:"center"}}>Tap the button below to join the All Users community right now:</p>
+  <button onClick={tryJoin} disabled={loading||!allUsers} style={{width:"100%",padding:"13px",borderRadius:14,border:"none",background:allUsers?"#fff":"rgba(255,255,255,.3)",color:allUsers?"#1a2e24":"rgba(255,255,255,.5)",fontSize:15,fontWeight:700}}>{loading?"Joining...":allUsers?"Join All Users ✓":"Community not found yet"}</button></GC>
+  :<GC><div style={{textAlign:"center"}}><div style={{fontSize:32,marginBottom:8}}>✅</div><p style={{color:"#fff",fontSize:15,fontWeight:700}}>You joined All Users!</p><p style={{color:"rgba(255,255,255,.7)",fontSize:12,marginTop:4}}>You can now chat with everyone on Bubble</p></div></GC>}
+</div>}
+<div style={{display:"flex",gap:6,justifyContent:"center",marginBottom:20}}>
+  {steps.map((_,i)=><div key={i} style={{width:i===step?24:7,height:7,borderRadius:4,background:i===step?"#fff":i<step?"rgba(255,255,255,.6)":"rgba(255,255,255,.3)",transition:"all .3s"}}/>)}
+</div>
+<div style={{display:"flex",gap:10}}>
+  {step>0&&<button onClick={()=>setStep(step-1)} style={{flex:1,padding:"13px",borderRadius:14,border:"1px solid rgba(255,255,255,.3)",background:"transparent",color:"#fff",fontSize:14,fontWeight:600}}>Back</button>}
+  <button onClick={next} disabled={cur.action==="join"&&!joined} style={{flex:2,padding:"13px",borderRadius:14,border:"none",background:cur.action==="join"&&!joined?"rgba(255,255,255,.25)":"#fff",color:cur.action==="join"&&!joined?"rgba(255,255,255,.5)":"#1a2e24",fontSize:14,fontWeight:700,transition:"all .2s"}}>{cur.cta}</button>
+</div>
+</div></GS>}
+/* ═══ FULL SCREEN MODAL ═══ */
+function FullMod({children,onClose,title}){return<div style={{position:"fixed",inset:0,background:"var(--ov)",zIndex:200,display:"flex",alignItems:"flex-end",animation:"fadeIn .15s"}} onClick={onClose}><div onClick={e=>e.stopPropagation()} style={{background:"var(--bg)",borderRadius:"20px 20px 0 0",width:"100%",maxHeight:"92vh",display:"flex",flexDirection:"column",animation:"fadeUp .2s ease"}}><div style={{background:"var(--hd)",padding:"14px 16px",borderRadius:"20px 20px 0 0",display:"flex",alignItems:"center",gap:10}}><h3 style={{fontSize:16,fontWeight:700,color:"#fff",flex:1}}>{title}</h3><button onClick={onClose} style={{background:"rgba(255,255,255,.2)",border:"none",borderRadius:8,width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div style={{overflowY:"auto",padding:16,flex:1}}>{children}</div></div></div>}
+
+/* ═══ DISCOVER VIEW ═══ */
+function DiscoverView({user,spaces,onJoin,toast,onJoinCode}){
+const[q,setQ]=useState("");const[type,setType]=useState("all");const[requesting,setRequesting]=useState(null);const[reqMsg,setReqMsg]=useState("");
+const my=spaces.filter(sp=>sp.members&&Object.values(sp.members).some(m=>m.id===user.id));
+const discoverable=spaces.filter(sp=>!my.some(m=>m.id===sp.id)&&(sp.type==="group"||sp.type==="community"));
+const results=discoverable.filter(sp=>{const nm=(sp.name||"").toLowerCase();const ds=(sp.desc||"").toLowerCase();const qm=!q||nm.includes(q.toLowerCase())||ds.includes(q.toLowerCase());const tm=type==="all"||(type==="groups"&&sp.type==="group")||(type==="communities"&&sp.type==="community");return qm&&tm});
+const joinCom=async sp=>{await fb.set("spaces/"+sp.id+"/members/"+user.id,{id:user.id,name:user.nickname||user.name,photo:user.photo||null,joinedAt:Date.now()});toast("Joined "+sp.name+"!");onJoin(sp)};
+const sendReq=async()=>{if(!requesting)return;await fb.set("spaces/"+requesting.id+"/joinRequests/"+user.id,{name:user.nickname||user.name,photo:user.photo||null,message:reqMsg.trim(),at:Date.now()});toast("Request sent to admin!");setRequesting(null);setReqMsg("")};
+return<div>
+{requesting&&<div style={{position:"absolute",inset:0,background:"var(--ov)",zIndex:10,display:"flex",alignItems:"flex-end",animation:"fadeIn .15s"}} onClick={()=>setRequesting(null)}><div onClick={e=>e.stopPropagation()} style={{background:"var(--pn)",borderRadius:"20px 20px 0 0",padding:20,width:"100%",animation:"fadeUp .2s"}}>
+  <h4 style={{fontSize:15,fontWeight:700,marginBottom:4}}>Request to join {requesting.name}</h4>
+  <p style={{fontSize:12,color:"var(--t3)",marginBottom:12}}>Write a short message to the group admin</p>
+  <textarea value={reqMsg} onChange={e=>setReqMsg(e.target.value)} placeholder="Tell the admin why you want to join..." maxLength={200} style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:12,padding:"10px 12px",color:"var(--tx)",fontSize:13,outline:"none",minHeight:80,resize:"none",marginBottom:12}}/>
+  <button onClick={sendReq} style={{width:"100%",padding:12,borderRadius:12,border:"none",background:"var(--gd)",color:"#fff",fontSize:14,fontWeight:700}}>Send Request</button>
+</div></div>}
+<div style={{background:"rgba(255,255,255,.95)",borderRadius:10,padding:"8px 12px",display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search groups & communities..." style={{flex:1,border:"none",outline:"none",fontSize:13,color:"var(--tx)",background:"transparent"}}/>
+</div>
+<div style={{display:"flex",gap:6,marginBottom:12}}>
+{[["all","All"],["groups","Groups"],["communities","Communities"]].map(([k,l])=><button key={k} onClick={()=>setType(k)} style={{flex:1,padding:"7px",borderRadius:9,border:"none",background:type===k?"var(--gd)":"var(--sf)",color:type===k?"#fff":"var(--t2)",fontSize:11,fontWeight:700}}>{l}</button>)}
+</div>
+{results.length===0&&<div style={{textAlign:"center",padding:"30px 0",color:"var(--t3)",fontSize:13}}>No results found</div>}
+{results.map(sp=>{const mc=sp.members?Object.keys(sp.members).length:0;return<div key={sp.id} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderBottom:"1px solid var(--bdL)"}}>
+  <Av name={sp.name} src={sp.photo} size={42}/>
+  <div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sp.name}</div><div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>{sp.type==="group"?"Private group":"Public community"} · {mc} member{mc!==1?"s":""}</div>{sp.desc&&<div style={{fontSize:11,color:"var(--t2)",marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sp.desc}</div>}</div>
+  {sp.type==="community"?<button onClick={()=>joinCom(sp)} style={{padding:"7px 14px",borderRadius:9,border:"none",background:"var(--gd)",color:"#fff",fontSize:12,fontWeight:700,flexShrink:0}}>Join</button>
+  :<button onClick={()=>setRequesting(sp)} style={{padding:"7px 14px",borderRadius:9,border:"1px solid var(--bd)",background:"var(--sf)",color:"var(--t2)",fontSize:12,fontWeight:600,flexShrink:0}}>Request</button>}
+</div>})}
+<div style={{marginTop:16,textAlign:"center"}}><button onClick={onJoinCode} style={{background:"none",border:"none",color:"var(--ac)",fontSize:13,fontWeight:600}}>Have an invite code? Join with code →</button></div>
+</div>}
+
+/* ═══ CHAT REQUEST VIEW ═══ */
+function ChatRequestView({user,spaces,toast,onDone}){
+const[q,setQ]=useState("");const[results,setResults]=useState([]);const[sending,setSending]=useState(null);
+useEffect(()=>{if(!q.trim()){setResults([]);return}const seen={};const all=[];spaces.forEach(sp=>{if(sp.members)Object.values(sp.members).forEach(u=>{if(u&&u.id&&u.id!==user.id&&!seen[u.id]){seen[u.id]=1;all.push(u)}})});setResults(all.filter(u=>(u.name||"").toLowerCase().includes(q.toLowerCase())||(u.nickname||"").toLowerCase().includes(q.toLowerCase())))},[q,spaces]);
+const sendChatReq=async(u)=>{setSending(u.id);await fb.set("users/"+u.id+"/chatRequests/"+user.id,{fromId:user.id,fromName:user.nickname||user.name,fromPhoto:user.photo||null,at:Date.now()});toast("Chat request sent to "+u.nickname||u.name);setSending(null);onDone()};
+return<div>
+<p style={{fontSize:12,color:"var(--t3)",marginBottom:12,lineHeight:1.5}}>Search for someone to start a 1-on-1 chat. They'll receive a request and can accept or decline.</p>
+<div style={{background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"8px 12px",display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by name or nickname..." autoFocus style={{flex:1,border:"none",outline:"none",fontSize:13,color:"var(--tx)",background:"transparent"}}/>
+</div>
+{results.length===0&&q&&<div style={{textAlign:"center",padding:"20px 0",color:"var(--t3)",fontSize:13}}>No users found</div>}
+{results.map(u=><div key={u.id} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderBottom:"1px solid var(--bdL)"}}>
+  <Av name={u.nickname||u.name} src={u.photo} size={40}/>
+  <div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}>{u.nickname||u.name}</div>{u.nickname&&<div style={{fontSize:11,color:"var(--t3)"}}>{u.name}</div>}</div>
+  <button onClick={()=>sendChatReq(u)} disabled={sending===u.id} style={{padding:"7px 14px",borderRadius:9,border:"none",background:"var(--gd)",color:"#fff",fontSize:12,fontWeight:700,flexShrink:0}}>{sending===u.id?"Sending...":"Chat"}</button>
+</div>)}
+</div>}
+
+/* ═══ HOME SCREEN ═══ */
+function HomeScreen({user,spaces,onOpen,onLogout,toast,onProfile,onNotifs}){
+const[activeTab,setActiveTab]=useState("all");
+const[dark,setDark]=useState(ls.get("dark",false));
+const[homeSearch,setHomeSearch]=useState("");
+const[showAdd,setShowAdd]=useState(false);
+const[showAdmin,setShowAdmin]=useState(false);const[adminSearch,setAdminSearch]=useState("");const[adminTab,setAdminTab]=useState("groups");
+const[showJoinCode,setShowJoinCode]=useState(false);const[joinCode,setJoinCode]=useState("");
+const[createType,setCreateType]=useState("group");
+const pinned=ls.get("pinned_"+user.id,[]);
+useEffect(()=>{document.documentElement.setAttribute("data-theme",dark?"dark":"")},[dark]);
+const my=spaces.filter(sp=>sp.members&&Object.values(sp.members).some(m=>m.id===user.id));
+const muted=ls.get("muted_"+user.id,[]);
+const unread=sp=>{if(muted.includes(sp.id))return 0;const msgs=sp.messages?Object.values(sp.messages).filter(m=>!m.deleted):[];const last=ls.get("last_"+sp.id+"_"+user.id,0);return msgs.filter(m=>m.at&&m.at>last&&m.senderId!==user.id).length};
+const lastMsg=sp=>{const msgs=sp.messages?Object.values(sp.messages).filter(m=>!m.deleted).sort((a,b)=>(b.at||0)-(a.at||0)):[];return msgs[0]};
+const sorted=[...my].sort((a,b)=>{const aP=pinned.includes(a.id)?1:0,bP=pinned.includes(b.id)?1:0;if(bP!==aP)return bP-aP;const aU=unread(a),bU=unread(b);if(bU!==aU)return bU-aU;return(lastMsg(b)?.at||0)-(lastMsg(a)?.at||0)});
+const myReqs=spaces.filter(sp=>sp.admin===user.id&&sp.joinRequests&&Object.keys(sp.joinRequests).length>0);
+const totalReqs=myReqs.reduce((s,sp)=>Object.keys(sp.joinRequests).length+s,0);
+const inviteCount=spaces.filter(sp=>sp.invites&&sp.invites[user.id]&&!(sp.members&&sp.members[user.id])).length;
+const totalSysNotifs=inviteCount+totalReqs;
+const joinSp=async sp=>{await fb.set("spaces/"+sp.id+"/members/"+user.id,{id:user.id,name:user.nickname||user.name,photo:user.photo||null,joinedAt:Date.now()});if(sp.invites?.[sp.id])await fb.del("spaces/"+sp.id+"/invites/"+user.id);toast("Joined "+sp.name+"!")};
+const togglePin=sp=>{let p=ls.get("pinned_"+user.id,[]);if(p.includes(sp.id))p=p.filter(x=>x!==sp.id);else{if(p.length>=3){toast("Max 3 pinned");return}p.push(sp.id)}ls.set("pinned_"+user.id,p);toast(p.includes(sp.id)?"Pinned":"Unpinned")};
+const toggleMute=sp=>{let m=ls.get("muted_"+user.id,[]);if(m.includes(sp.id))m=m.filter(x=>x!==sp.id);else m.push(sp.id);ls.set("muted_"+user.id,m);toast(m.includes(sp.id)?"Muted":"Unmuted")};
+const tabFiltered=activeTab==="all"?sorted:activeTab==="groups"?sorted.filter(sp=>sp.type==="group"):activeTab==="communities"?sorted.filter(sp=>sp.type==="community"):activeTab==="chats"?sorted.filter(sp=>sp.type==="chat"):sorted;
+const q=homeSearch.toLowerCase();
+const filtered=homeSearch?tabFiltered.filter(sp=>(sp.name||"").toLowerCase().includes(q)||(sp.desc||"").toLowerCase().includes(q)):tabFiltered;
+const tabItems=[
+  {id:"all",label:"All",path:"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"},
+  {id:"groups",label:"Groups",path:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"},
+  {id:"communities",label:"Comms",path:"M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"},
+  {id:"chats",label:"Chats",path:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"},
+  {id:"settings",label:"Settings",path:"M20 21a8 8 0 1 0-16 0M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"},
+];
+const chip=(type)=>type==="group"?{bg:"#e1f5ee",c:"#0f6e56",t:"Group"}:type==="community"?{bg:"#e6f1fb",c:"#185fa5",t:"Comm"}:{bg:"#faeeda",c:"#854f0b",t:"Chat"};
+const SettingsView=()=><div style={{flex:1,overflowY:"auto",padding:12}}>
+  <div style={{background:"var(--pn)",borderRadius:16,overflow:"hidden",marginBottom:10}}>
+    <div onClick={()=>onProfile(user.id)} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",cursor:"pointer",borderBottom:"1px solid var(--bdL)"}}><Av src={user.photo} name={user.nickname||user.name} size={42}/><div style={{flex:1}}><div style={{fontSize:15,fontWeight:700}}>{user.nickname||user.name}</div><div style={{fontSize:11,color:"var(--t3)"}}>{user.email}</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" strokeWidth="2" strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>
+  <div style={{background:"var(--pn)",borderRadius:16,overflow:"hidden",marginBottom:10}}>
+    <div onClick={()=>{setDark(!dark);ls.set("dark",!dark)}} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",cursor:"pointer",borderBottom:"1px solid var(--bdL)"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span style={{fontSize:13,fontWeight:600,flex:1}}>{dark?"Dark Mode":"Light Mode"}</span><div style={{width:38,height:22,borderRadius:11,background:dark?"var(--ac)":"var(--bd)",position:"relative",transition:"background .2s",cursor:"pointer"}}><div style={{position:"absolute",top:3,left:dark?18:3,width:16,height:16,borderRadius:8,background:"#fff",transition:"left .2s"}}/></div></div>
+    {spaces.some(sp=>sp.name==="All Users"&&sp.admin===user.id)&&<><div onClick={()=>setShowAdmin(true)} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",cursor:"pointer",borderBottom:"1px solid var(--bdL)"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" strokeWidth="2" strokeLinecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}>Admin Panel</div><div style={{fontSize:10,color:"var(--t3)"}}>Manage all groups and users</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" strokeWidth="2" strokeLinecap="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    <div onClick={async()=>{var code=window.prompt("Type DELETE to wipe all data:\n\nThis will delete all groups, communities and messages.\nUser accounts are kept.");if(code==="DELETE"){try{var cfg=await fb.get("config");var users=await fb.get("users");await fetch(DB+"/.json",{method:"PUT",body:JSON.stringify(null)});if(cfg)await fb.set("config",cfg);if(users)await fb.set("users",users);ls.del("user");ls.del("onboarded");toast("Done — groups & messages wiped. Users kept.");setTimeout(()=>window.location.reload(),1500)}catch(e){toast("Reset failed: "+e.message)}}}} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",cursor:"pointer",borderBottom:"1px solid var(--bdL)"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dn)" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><div style={{flex:1}}><div style={{fontSize:13,fontWeight:600,color:"var(--dn)"}}>Reset All Data</div><div style={{fontSize:10,color:"var(--t3)"}}>Wipes groups, messages, communities</div></div></div></>}
+  </div>
+  <div style={{background:"var(--pn)",borderRadius:16,overflow:"hidden"}}>
+    <div onClick={onLogout} style={{display:"flex",alignItems:"center",gap:12,padding:"14px 16px",cursor:"pointer"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dn)" strokeWidth="2" strokeLinecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span style={{fontSize:13,fontWeight:600,color:"var(--dn)"}}>Sign Out</span></div>
+  </div>
+</div>;
+return<div style={{height:"100vh",display:"flex",flexDirection:"column",background:"var(--bg)",animation:"fadeIn .3s ease"}}>
+{/* ── Header: green gradient ── */}
+<div style={{background:"var(--hd)",padding:"12px 14px 10px",flexShrink:0}}>
+  <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:activeTab==="settings"?0:8}}>
+    <h1 style={{fontFamily:"var(--fd)",fontSize:20,color:"#fff",textTransform:"lowercase"}}>{activeTab==="settings"?"settings":activeTab==="all"?"bubble":activeTab}</h1>
+    <div style={{flex:1}}/>
+    <button onClick={()=>onNotifs()} style={{background:"rgba(255,255,255,.2)",border:"none",borderRadius:10,width:34,height:34,display:"flex",alignItems:"center",justifyContent:"center",position:"relative",cursor:"pointer"}}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      {totalSysNotifs>0&&<span style={{position:"absolute",top:2,right:2,background:"#fff",color:"var(--ac)",fontSize:8,fontWeight:900,minWidth:14,height:14,borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center"}}>{totalSysNotifs}</span>}
+    </button>
+    {activeTab!=="settings"&&<button onClick={()=>setShowAdd(true)} style={{background:"rgba(255,255,255,.2)",border:"none",borderRadius:10,width:34,height:34,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>}
+  </div>
+  {activeTab!=="settings"&&<div style={{background:"rgba(255,255,255,.95)",borderRadius:10,padding:"8px 12px",display:"flex",alignItems:"center",gap:8}}>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input value={homeSearch} onChange={e=>setHomeSearch(e.target.value)} placeholder="Search" style={{flex:1,border:"none",outline:"none",fontSize:14,color:"var(--tx)",background:"transparent"}}/>
+    {homeSearch&&<button onClick={()=>setHomeSearch("")} style={{background:"none",border:"none",color:"var(--t3)",fontSize:14,padding:0,cursor:"pointer",lineHeight:1}}>✕</button>}
+  </div>}
+</div>
+{/* ── Content ── */}
+{activeTab==="settings"?<SettingsView/>:
+<div style={{flex:1,overflowY:"auto",padding:"8px 10px 68px"}}>
+{filtered.map(sp=>{
+  const isMember=my.some(m=>m.id===sp.id);
+  const un=isMember?unread(sp):0;
+  const isA=sp.admin===user.id;
+  const lm=isMember?lastMsg(sp):null;
+  const isPinned=pinned.includes(sp.id);
+  const isMuted=muted.includes(sp.id);
+  const ch=chip(sp.type);
+  return<div key={sp.id} onClick={()=>{if(isMember)onOpen(sp)}} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",borderRadius:14,cursor:"pointer",marginBottom:6,background:"var(--pn)",boxShadow:"0 1px 4px rgba(0,40,20,.07)"}}>
+    <Av name={sp.name} src={sp.photo} size={46}/>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{display:"flex",alignItems:"center",gap:4,marginBottom:3}}>
+        <span style={{fontSize:14,fontWeight:600,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sp.name}</span>
+        {activeTab==="all"&&<span style={{fontSize:8,fontWeight:700,padding:"2px 5px",borderRadius:4,background:ch.bg,color:ch.c,flexShrink:0}}>{ch.t}</span>}
+        {lm&&<span style={{fontSize:10,color:"var(--t3)",flexShrink:0,marginLeft:2}}>{ago(lm.at)}</span>}
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:4}}>
+        {isA&&isMember&&<span style={{fontSize:8,fontWeight:700,background:"var(--acL)",color:"var(--ac)",padding:"1px 5px",borderRadius:4,flexShrink:0}}>ADMIN</span>}
+        <span style={{fontSize:12,color:un?"var(--tx)":"var(--t3)",fontWeight:un?500:400,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{isMember?(lm?lm.sender?.split(" ")[0]+": "+(lm.text||"[media]").slice(0,30):<i>No messages yet</i>):sp.desc||"Tap to join"}</span>
+        {un>0&&<span style={{background:"var(--ac)",color:"#fff",fontSize:10,fontWeight:800,minWidth:20,height:20,borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 5px",flexShrink:0}}>{un}</span>}
+      </div>
+    </div>
+    {isMember?<div style={{display:"flex",flexDirection:"column",gap:4}} onClick={e=>e.stopPropagation()}>
+      <button onClick={()=>togglePin(sp)} style={{background:"none",border:"none",padding:3,cursor:"pointer"}}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill={isPinned?"var(--ac)":"none"} stroke="var(--ac)" strokeWidth="2" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </button>
+      <button onClick={()=>toggleMute(sp)} style={{background:"none",border:"none",padding:3,cursor:"pointer"}}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={isMuted?"var(--dn)":"var(--t3)"} strokeWidth="2" strokeLinecap="round">{isMuted?<><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23M12 20v4M8 20h8"/></>:<><path d="M12 1a3 3 0 0 1 3 3v8a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 23h8"/></>}</svg>
+      </button>
+    </div>:
+    <button onClick={e=>{e.stopPropagation();joinSp(sp)}} style={{padding:"6px 14px",borderRadius:10,border:"none",background:"var(--gd)",color:"#fff",fontSize:12,fontWeight:700,flexShrink:0}}>Join</button>}
+  </div>})}
+{filtered.length===0&&<div style={{textAlign:"center",padding:"50px 20px"}}>
+  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--bd)" strokeWidth="1.2" strokeLinecap="round" style={{marginBottom:12}}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <p style={{color:"var(--t2)",fontSize:15,fontWeight:700}}>Nothing here yet</p>
+  <p style={{color:"var(--t3)",fontSize:13,marginTop:6}}>Tap + to create or join something</p>
+</div>}
+</div>}
+{/* ── 5-tab bottom nav — green gradient (60%) ── */}
+<div style={{position:"fixed",bottom:0,left:0,right:0,height:58,background:"var(--hd)",display:"flex",alignItems:"center",zIndex:10}}>
+{tabItems.map(t=><button key={t.id} onClick={()=>setActiveTab(t.id)} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:2,border:"none",background:"transparent",cursor:"pointer",padding:"6px 2px",opacity:activeTab===t.id?1:.5,transition:"opacity .15s"}}>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={t.path}/></svg>
+  <span style={{fontSize:8,color:"#fff",fontWeight:700,letterSpacing:.3}}>{t.label}</span>
+</button>)}
+</div>
+/* Discover + Chat Request modal components */
+{/* ── Create / Discover modal ── */}
+{showAdd&&<FullMod onClose={()=>setShowAdd(false)} title={createType==="discover"?"Discover":createType==="chat"?"New Chat":"Create"}>
+<div style={{display:"flex",borderRadius:12,overflow:"hidden",border:"1px solid var(--bd)",marginBottom:14}}>
+{[["group","Group","Private"],["community","Community","Public"],["chat","Chat","1-on-1"],["discover","Discover","Explore"]].map(([k,l,d])=><button key={k} onClick={()=>setCreateType(k)} style={{flex:1,padding:"10px 4px",border:"none",background:createType===k?"var(--gd)":"var(--sf)",color:createType===k?"#fff":"var(--t2)",fontSize:11,fontWeight:700,display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+  <span>{l}</span><span style={{fontSize:8,fontWeight:400,opacity:.8}}>{d}</span>
+</button>)}
+</div>
+{createType==="discover"?<DiscoverView user={user} spaces={spaces} onJoin={sp=>{setShowAdd(false);onOpen(sp)}} toast={toast} onJoinCode={()=>{setShowAdd(false);setShowJoinCode(true)}}/>
+:createType==="chat"?<ChatRequestView user={user} spaces={spaces} toast={toast} onDone={()=>setShowAdd(false)}/>
+:<><CF user={user} onDone={()=>{setShowAdd(false);toast("Created!")}} type={createType}/>
+<div style={{height:1,background:"var(--bd)",margin:"14px 0"}}/>
+<button onClick={()=>{setShowAdd(false);setShowJoinCode(true)}} style={{width:"100%",padding:"11px",borderRadius:11,border:"1px solid var(--bd)",background:"var(--sf)",fontSize:13,fontWeight:600,color:"var(--tx)",display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" strokeWidth="2" strokeLinecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+  Join with Code
+</button></>}
+</FullMod>}
+{showAdmin&&<Mod onClose={()=>setShowAdmin(false)}>
+<h3 style={{fontSize:16,fontWeight:700,marginBottom:12}}>Admin Panel</h3>
+<div style={{display:"flex",gap:6,marginBottom:12}}>{[["groups","Groups"],["communities","Communities"],["users","Users"]].map(([k,l])=><button key={k} onClick={()=>setAdminTab(k)} style={{flex:1,padding:"8px",borderRadius:10,border:adminTab===k?"1.5px solid var(--ac)":"1.5px solid var(--bd)",background:adminTab===k?"var(--acL)":"transparent",color:adminTab===k?"var(--ac)":"var(--t2)",fontSize:12,fontWeight:600}}>{l}</button>)}</div>
+<input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Search..." style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"10px 12px",color:"var(--tx)",fontSize:12,outline:"none",marginBottom:12}}/>
+{adminTab==="users"?<div>{(()=>{const seen={};const all=[];spaces.forEach(sp=>{if(sp.members)Object.values(sp.members).forEach(u=>{if(u&&u.id&&!seen[u.id]){seen[u.id]=1;all.push(u)}})});return all.filter(u=>(u.name||"").toLowerCase().includes(adminSearch.toLowerCase())).map(u=><div key={u.id} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid var(--bdL)"}}><Av name={u.name} src={u.photo} size={32}/><div style={{flex:1}}><div style={{fontSize:12,fontWeight:600}}>{u.name}</div></div></div>)})()}</div>
+:<div>{spaces.filter(sp=>sp.type===(adminTab==="groups"?"group":"community")).filter(sp=>(sp.name||"").toLowerCase().includes(adminSearch.toLowerCase())).map(sp=><div key={sp.id} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderBottom:"1px solid var(--bdL)"}}><Av name={sp.name} size={32}/><div style={{flex:1}}><div style={{fontSize:12,fontWeight:600}}>{sp.name}</div><div style={{fontSize:10,color:"var(--t3)"}}>{sp.members?Object.keys(sp.members).length:0} members</div></div><button onClick={async()=>{if(window.confirm("Delete "+sp.name+"?")){await fb.del("spaces/"+sp.id);toast("Deleted")}}} style={{padding:"5px 10px",borderRadius:8,border:"1px solid var(--dn)",background:"transparent",color:"var(--dn)",fontSize:11,fontWeight:600}}>Delete</button></div>)}</div>}
+</Mod>}
+</div>}
+
+function CF({user,type,onDone}){const[n,setN]=useState("");const[desc,setDesc]=useState("");const[emoji,setEmoji]=useState("chat");const[photo,setPhoto]=useState(null);const photoRef=useRef(null);const onPhoto=e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>3000000){return}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=128;cv.height=128;const ctx=cv.getContext("2d");const s=Math.min(img.width,img.height);const sx=(img.width-s)/2;const sy=(img.height-s)/2;ctx.drawImage(img,sx,sy,s,s,0,0,128,128);setPhoto(cv.toDataURL("image/jpeg",0.8))};img.src=r.result};r.readAsDataURL(f)};
+const go=async()=>{if(!n.trim())return;const s=mkid();const sp={id:s,name:n.trim(),type,desc:desc.trim(),emoji,admin:user.id,admins:{[user.id]:true},createdAt:Date.now(),members:{[user.id]:{id:user.id,name:user.nickname||user.name,photo:user.photo||null,joinedAt:Date.now()}},messages:{},pinned:null,inviteCode:mkid().slice(0,6),adminOnly:false,rules:"",photo:photo||null};await fb.set("spaces/"+s,sp);onDone()};
+return<div><div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}><div onClick={()=>photoRef.current?.click()} style={{width:48,height:48,borderRadius:14,background:photo?"url("+photo+") center/cover":"var(--sf)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",border:"2px dashed var(--bd)",flexShrink:0}}>{photo?null:<SpIcon k={emoji} size={22} color="var(--ac)"/>}</div><input type="file" ref={photoRef} accept="image/*" onChange={onPhoto} style={{display:"none"}}/><div style={{flex:1}}><div style={{fontSize:13,fontWeight:700}}>{type==="group"?"Private Group":"Public Community"}</div><div style={{fontSize:10,color:"var(--t3)"}}>{type==="group"?"Invite-only":"Anyone can join"}</div></div></div>
+<div style={{display:"flex",gap:4,marginBottom:8,flexWrap:"wrap"}}>{EMOJIS.slice(0,12).map(e=><button key={e} onClick={()=>setEmoji(e)} style={{width:36,height:36,padding:6,borderRadius:10,border:emoji===e?"2px solid var(--ac)":"2px solid var(--bd)",background:emoji===e?"var(--acL)":"transparent",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><SpIcon k={e} size={18} color={emoji===e?"var(--ac)":"var(--t2)"}/></button>)}</div>
+<input value={n} onChange={e=>setN(e.target.value)} placeholder="Name..." maxLength={40} style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"10px 12px",color:"var(--tx)",fontSize:13,outline:"none",marginBottom:6}}/>
+<input value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Description..." maxLength={200} style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"8px 12px",color:"var(--tx)",fontSize:12,outline:"none",marginBottom:8}}/>
+<button onClick={go} disabled={!n.trim()} style={{width:"100%",padding:10,borderRadius:10,border:"none",background:n.trim()?"var(--gd)":"var(--sf)",color:n.trim()?"#fff":"var(--t3)",fontSize:12,fontWeight:700}}>Create</button></div>}
+
+/* ═══ PROFILE VIEW ═══ */
+function ProfileView({uid:puid,user,onClose,toast,allUsers}){
+const[p,setP]=useState(null);const[editMode,setEditMode]=useState(false);const[nick,setNick]=useState("");const[phone,setPhone]=useState("");
+const isMe=puid===user.id;
+useEffect(()=>{fb.get("users/"+puid).then(d=>{if(d){setP(d);setNick(d.nickname||"");setPhone(d.phone||"")}else if(isMe){setP(user);setNick(user.nickname||"");setPhone("")}})},[puid]);
+const save=async()=>{await fb.patch("users/"+puid,{nickname:nick.trim(),phone:phone.trim()});toast("Updated!");setEditMode(false)};
+if(!p)return<Mod onClose={onClose}><div style={{padding:40,textAlign:"center"}}><Sp s={24}/></div></Mod>;
+return<Mod onClose={onClose}><div style={{textAlign:"center",padding:"10px 0"}}><Av src={p.photo} name={p.nickname||p.name} size={72}/><h3 style={{fontSize:18,fontWeight:700,marginTop:10}}>{p.nickname||p.name}</h3>{p.email&&<p style={{fontSize:11,color:"var(--t3)",marginTop:2}}>{p.email}</p>}
+{editMode?<div style={{marginTop:16,textAlign:"left"}}><label style={{fontSize:11,color:"var(--t3)",fontWeight:600}}>Nickname</label><input value={nick} onChange={e=>setNick(e.target.value)} style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"10px 12px",color:"var(--tx)",fontSize:13,outline:"none",marginBottom:10,marginTop:4}}/>
+<label style={{fontSize:11,color:"var(--t3)",fontWeight:600}}>Phone</label><input value={phone} onChange={e=>setPhone(e.target.value)} style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"10px 12px",color:"var(--tx)",fontSize:13,outline:"none",marginBottom:12,marginTop:4}}/>
+<div style={{display:"flex",gap:8}}><button onClick={()=>setEditMode(false)} style={{flex:1,padding:10,borderRadius:10,border:"1px solid var(--bd)",background:"transparent",color:"var(--t2)",fontSize:12}}>Cancel</button><button onClick={save} style={{flex:1,padding:10,borderRadius:10,border:"none",background:"var(--gd)",color:"#fff",fontSize:12,fontWeight:700}}>Save</button></div></div>
+:<div style={{marginTop:12}}>{p.phone&&<p style={{fontSize:13,color:"var(--t2)",marginTop:6}}>📞 {p.phone}</p>}{p.interests&&<div style={{display:"flex",flexWrap:"wrap",gap:4,justifyContent:"center",marginTop:10}}>{p.interests.slice(0,6).map(i=><span key={i} style={{fontSize:11,background:"var(--sf)",padding:"3px 10px",borderRadius:10,color:"var(--t2)"}}>{i}</span>)}</div>}
+{isMe&&<button onClick={()=>setEditMode(true)} style={{marginTop:14,padding:"8px 20px",borderRadius:10,border:"1px solid var(--bd)",background:"transparent",color:"var(--t2)",fontSize:12}}>✏️ Edit Profile</button>}
+</div>}</div></Mod>}
+
+/* ═══ NOTIFICATIONS PANEL ═══ */
+function NotifsPanel({user,spaces,onClose,onOpen}){
+const[myNotifs,setMyNotifs]=useState([]);
+const[chatReqs,setChatReqs]=useState([]);
+useEffect(()=>{(async()=>{const n=await fb.get("users/"+user.id+"/notifications");if(n)setMyNotifs(Object.entries(n).sort((a,b)=>(b[1].at||0)-(a[1].at||0)));const cr=await fb.get("users/"+user.id+"/chatRequests");if(cr)setChatReqs(Object.entries(cr).sort((a,b)=>(b[1].at||0)-(a[1].at||0)))})()},[]);
+const invites=spaces.filter(sp=>sp.invites&&sp.invites[user.id]&&!(sp.members&&sp.members[user.id]));
+const myReqs=spaces.filter(sp=>sp.admin===user.id&&sp.joinRequests&&Object.keys(sp.joinRequests).length>0);
+const joinSp=async sp=>{await fb.set("spaces/"+sp.id+"/members/"+user.id,{id:user.id,name:user.nickname||user.name,photo:user.photo||null,joinedAt:Date.now()});if(sp.invites?.[user.id])await fb.del("spaces/"+sp.id+"/invites/"+user.id)};
+const approve=async(sp,uid,req)=>{await fb.set("spaces/"+sp.id+"/members/"+uid,{id:uid,name:req.name,photo:req.photo||null,joinedAt:Date.now()});await fb.del("spaces/"+sp.id+"/joinRequests/"+uid);const nid=mkid();await fb.set("users/"+uid+"/notifications/"+nid,{type:"approved",space:sp.name,at:Date.now()});};
+const deny=async(sp,uid,req)=>{const reason=window.prompt("Optional: give a reason for declining "+req.name+"'s request");await fb.del("spaces/"+sp.id+"/joinRequests/"+uid);const nid=mkid();await fb.set("users/"+uid+"/notifications/"+nid,{type:"denied",space:sp.name,reason:reason||"",at:Date.now()});};
+const acceptChat=async(fromId,req)=>{const sid=mkid();const sp={id:sid,name:req.fromName+" & "+(user.nickname||user.name),type:"chat",admin:user.id,admins:{[user.id]:true,[fromId]:true},createdAt:Date.now(),members:{[user.id]:{id:user.id,name:user.nickname||user.name,photo:user.photo||null,joinedAt:Date.now()},[fromId]:{id:fromId,name:req.fromName,photo:req.fromPhoto||null,joinedAt:Date.now()}},messages:{},photo:null,inviteCode:mkid().slice(0,6)};await fb.set("spaces/"+sid,sp);await fb.del("users/"+user.id+"/chatRequests/"+fromId);const nid=mkid();await fb.set("users/"+fromId+"/notifications/"+nid,{type:"chatAccepted",fromName:user.nickname||user.name,at:Date.now()});setChatReqs(p=>p.filter(([k])=>k!==fromId));onOpen(sp);onClose()};
+const declineChat=async(fromId,req)=>{await fb.del("users/"+user.id+"/chatRequests/"+fromId);const nid=mkid();await fb.set("users/"+fromId+"/notifications/"+nid,{type:"chatDeclined",fromName:user.nickname||user.name,at:Date.now()});setChatReqs(p=>p.filter(([k])=>k!==fromId))};
+const clearNotif=async(nid)=>{await fb.del("users/"+user.id+"/notifications/"+nid);setMyNotifs(p=>p.filter(([k])=>k!==nid))};
+const totalCount=invites.length+myReqs.reduce((s,sp)=>Object.keys(sp.joinRequests).length+s,0)+chatReqs.length+myNotifs.length;
+const dot=(color)=><div style={{width:8,height:8,borderRadius:4,background:color,flexShrink:0,marginTop:4}}/>;
+const NCard=({children,extra})=><div style={{background:"var(--pn)",borderRadius:14,padding:12,marginBottom:8,boxShadow:"0 1px 4px rgba(0,40,20,.06)"}}>{children}{extra&&<div style={{display:"flex",gap:8,marginTop:10}}>{extra}</div>}</div>;
+const Btn=(props)=><button {...props} style={{flex:1,padding:"8px",borderRadius:9,border:props.outline?"1px solid var(--bd)":"none",background:props.outline?"transparent":props.danger?"var(--dn)":"var(--gd)",color:props.outline?"var(--t2)":"#fff",fontSize:12,fontWeight:700,...props.style}}/>;
+return<div style={{height:"100%",display:"flex",flexDirection:"column",background:"var(--bg)",animation:"slideR .2s ease"}}>
+<div style={{padding:"12px 14px",background:"var(--hd)",display:"flex",alignItems:"center",gap:8}}>
+  <button onClick={onClose} style={{background:"rgba(255,255,255,.2)",border:"none",borderRadius:8,width:30,height:30,display:"flex",alignItems:"center",justifyContent:"center"}}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  </button>
+  <h2 style={{fontSize:16,fontWeight:700,color:"#fff",flex:1}}>Notifications</h2>
+</div>
+<div style={{flex:1,overflowY:"auto",padding:10}}>
+{totalCount===0&&<div style={{textAlign:"center",padding:"50px 20px"}}>
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--bd)" strokeWidth="1.5" strokeLinecap="round" style={{marginBottom:10}}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+  <p style={{color:"var(--t2)",fontSize:14,fontWeight:600}}>All caught up</p>
+  <p style={{color:"var(--t3)",fontSize:12,marginTop:4}}>No new notifications</p>
+</div>}
+{chatReqs.map(([fromId,req])=><NCard key={fromId} extra={[<Btn key="a" onClick={()=>acceptChat(fromId,req)}>Accept Chat</Btn>,<Btn key="d" outline onClick={()=>declineChat(fromId,req)}>Decline</Btn>]}>
+  <div style={{display:"flex",gap:10,alignItems:"center"}}>{dot("var(--ac)")}<Av name={req.fromName} src={req.fromPhoto} size={36}/><div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}><b>{req.fromName}</b> wants to chat with you</div><div style={{fontSize:10,color:"var(--t3)",marginTop:2}}>{ago(req.at)} ago</div></div></div>
+</NCard>)}
+{invites.map(sp=><NCard key={sp.id} extra={[<Btn key="a" onClick={async()=>{await joinSp(sp);onClose();onOpen(sp)}}>Accept Invite</Btn>,<Btn key="d" outline onClick={async()=>{await fb.del("spaces/"+sp.id+"/invites/"+user.id)}}>Decline</Btn>]}>
+  <div style={{display:"flex",gap:10,alignItems:"center"}}>{dot("var(--ac)")}<Av name={sp.name} size={36}/><div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}>You were invited to <b>{sp.name}</b></div><div style={{fontSize:10,color:"var(--t3)",marginTop:2}}>{sp.type==="group"?"Private group":"Community"}</div></div></div>
+</NCard>)}
+{myReqs.map(sp=>Object.entries(sp.joinRequests).map(([uid,req])=><NCard key={uid} extra={[<Btn key="a" onClick={()=>approve(sp,uid,req)}>Approve</Btn>,<Btn key="d" danger onClick={()=>deny(sp,uid,req)}>Deny</Btn>]}>
+  <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>{dot("var(--wn)")}<Av name={req.name} src={req.photo} size={36}/><div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}><b>{req.name}</b> wants to join <b>{sp.name}</b></div>{req.message&&<div style={{fontSize:11,color:"var(--t2)",fontStyle:"italic",marginTop:4,padding:"6px 8px",background:"var(--sf)",borderRadius:8}}>"{req.message}"</div>}<div style={{fontSize:10,color:"var(--t3)",marginTop:4}}>{ago(req.at)} ago</div></div></div>
+</NCard>))}
+{myNotifs.map(([nid,n])=><NCard key={nid} extra={[<Btn key="c" outline onClick={()=>clearNotif(nid)}>Dismiss</Btn>]}>
+  <div style={{display:"flex",gap:10,alignItems:"center"}}>
+    {dot(n.type==="approved"?"var(--ac)":n.type==="denied"?"var(--dn)":n.type==="chatAccepted"?"var(--ac)":n.type==="chatDeclined"?"var(--dn)":"var(--t3)")}
+    <div style={{flex:1}}>
+      {n.type==="approved"&&<div style={{fontSize:13,fontWeight:500}}>Your request to join <b>{n.space}</b> was <span style={{color:"var(--ac)",fontWeight:700}}>approved</span></div>}
+      {n.type==="denied"&&<div style={{fontSize:13,fontWeight:500}}>Your request to join <b>{n.space}</b> was <span style={{color:"var(--dn)",fontWeight:700}}>declined</span>{n.reason&&<div style={{fontSize:11,color:"var(--t2)",fontStyle:"italic",marginTop:4,padding:"5px 8px",background:"var(--sf)",borderRadius:8}}>Reason: "{n.reason}"</div>}</div>}
+      {n.type==="chatAccepted"&&<div style={{fontSize:13,fontWeight:500}}><b>{n.fromName}</b> accepted your chat request</div>}
+      {n.type==="chatDeclined"&&<div style={{fontSize:13,fontWeight:500}}><b>{n.fromName}</b> declined your chat request</div>}
+      <div style={{fontSize:10,color:"var(--t3)",marginTop:3}}>{ago(n.at)} ago</div>
+    </div>
+  </div>
+</NCard>)}
+</div></div>}
+/* ═══ CHAT — Full production features ═══ */
+function ChatScreen({space,user,onBack,toast,spaces,onForwardTo}){
+const[msgs,setMsgs]=useState([]);const[text,setText]=useState("");const[reply,setReply]=useState(null);
+const[search,setSearch]=useState("");const[showSrch,setShowSrch]=useState(false);const[searchFilter,setSearchFilter]=useState("all");
+const[dis,setDis]=useState(ls.get("dis_"+space.id,0));const[showDis,setShowDis]=useState(false);
+const[ctxMsg,setCtxMsg]=useState(null);const[editMsg,setEditMsg]=useState(null);
+const[showPoll,setShowPoll]=useState(false);const[showMembers,setShowMembers]=useState(false);
+const[showForward,setShowForward]=useState(null);const[showGallery,setShowGallery]=useState(false);
+const[showInvite,setShowInvite]=useState(false);
+const endRef=useRef(null);const inRef=useRef(null);const imgRef=useRef(null);
+const members=space.members?Object.values(space.members):[];
+const isAdmin=space.admin===user.id||(space.admins&&space.admins[user.id]);
+const isAdminOnly=space.adminOnly&&!isAdmin;
+
+// Polling + disappearing cleanup
+useEffect(()=>{const poll=async()=>{const d=await fb.get("spaces/"+space.id+"/messages");if(d){const now=Date.now();let arr=Object.values(d).sort((a,b)=>(a.at||0)-(b.at||0));for(var di=0;di<arr.length;di++){if(arr[di].disappearAt&&now>arr[di].disappearAt){fb.del("spaces/"+space.id+"/messages/"+arr[di].id)}}arr=arr.filter(m=>!m.disappearAt||Date.now()<=m.disappearAt);setMsgs(arr)}};poll();const t=setInterval(poll,2000);ls.set("last_"+space.id+"_"+user.id,Date.now());return()=>clearInterval(t)},[space.id]);
+useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"})},[msgs.length]);
+// Typing
+useEffect(()=>{fb.patch("spaces/"+space.id+"/typing/"+user.id,{name:user.nickname||user.name,at:Date.now()});const t=setInterval(()=>{if(text)fb.patch("spaces/"+space.id+"/typing/"+user.id,{name:user.nickname||user.name,at:Date.now()})},3000);return()=>{clearInterval(t);fb.del("spaces/"+space.id+"/typing/"+user.id)}},[space.id,text]);
+const[typers,setTypers]=useState([]);
+useEffect(()=>{const t=setInterval(async()=>{const d=await fb.get("spaces/"+space.id+"/typing");if(d){setTypers(Object.entries(d).filter(([k,v])=>k!==user.id&&v.at&&Date.now()-v.at<5000).map(([,v])=>v.name))}},2500);return()=>clearInterval(t)},[space.id]);
+// Read receipt
+useEffect(()=>{fb.patch("spaces/"+space.id+"/readBy/"+user.id,{at:Date.now(),name:user.nickname||user.name})},[space.id,msgs.length]);
+
+const send=async()=>{if(editMsg){await fb.patch("spaces/"+space.id+"/messages/"+editMsg.id,{text:text.trim(),edited:true});setText("");setEditMsg(null);return}if(!text.trim())return;const mid=mkid();const m={id:mid,senderId:user.id,sender:user.nickname||user.name,senderPhoto:user.photo||null,text:text.trim(),time:ts(),at:Date.now(),reactions:{},replyTo:reply?{id:reply.id,sender:reply.sender,text:(reply.text||"").slice(0,60)}:null,delivered:true,read:false};if(dis>0)m.disappearAt=Date.now()+dis;
+// Check @mentions
+const mentionRx=/@(\w+)/g;let match;const mentioned=[];while((match=mentionRx.exec(text.trim()))!==null){const n=match[1].toLowerCase();const found=members.find(mb=>(mb.name||"").toLowerCase()===n);if(found)mentioned.push(found.id)}if(mentioned.length)m.mentions=mentioned;
+await fb.set("spaces/"+space.id+"/messages/"+mid,m);setText("");setReply(null);inRef.current?.focus()};
+
+const sendImg=async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>8000000){toast("Photo too large (max 8MB)");return}const r=new FileReader();r.onload=async()=>{try{const img=new Image();img.onload=async()=>{const cv=document.createElement("canvas");const max=800;let w=img.width,h=img.height;if(w>max){h=h*(max/w);w=max}if(h>max){w=w*(max/h);h=max}cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);const compressed=cv.toDataURL("image/jpeg",0.7);const mid=mkid();const m={id:mid,senderId:user.id,sender:user.nickname||user.name,senderPhoto:user.photo||null,text:"",image:compressed,time:ts(),at:Date.now(),reactions:{},delivered:true};if(dis>0)m.disappearAt=Date.now()+dis;await fb.set("spaces/"+space.id+"/messages/"+mid,m)};img.src=r.result}catch(e){toast("Failed to send photo")}};r.readAsDataURL(f)};
+
+const delMsg=async m=>{await fb.patch("spaces/"+space.id+"/messages/"+m.id,{deleted:true,text:"",image:null,deletedBy:user.nickname||user.name});toast("Deleted for everyone")};
+const react=async(m,emoji)=>{const key="spaces/"+space.id+"/messages/"+m.id+"/reactions/"+user.id;const cur=m.reactions?.[user.id];if(cur===emoji)await fb.del(key);else await fb.set(key,emoji);setCtxMsg(null)};
+const pinMsg=async m=>{await fb.patch("spaces/"+space.id,{pinned:m.id===space.pinned?null:m.id});toast(m.id===space.pinned?"Unpinned":"📌 Pinned!");setCtxMsg(null)};
+const bookmark=m=>{let bks=ls.get("bookmarks_"+user.id,[]);if(bks.find(b=>b.id===m.id)){bks=bks.filter(b=>b.id!==m.id);toast("Removed bookmark")}else{bks.push({id:m.id,text:m.text,sender:m.sender,time:m.time,space:space.name,at:m.at});toast("🔖 Bookmarked!")}ls.set("bookmarks_"+user.id,bks);setCtxMsg(null)};
+const forward=m=>{setShowForward(m);setCtxMsg(null)};
+const promoteAdmin=async uid=>{await fb.set("spaces/"+space.id+"/admins/"+uid,true);toast("Promoted to admin!")};
+const banUser=async uid=>{await fb.del("spaces/"+space.id+"/members/"+uid);await fb.set("spaces/"+space.id+"/banned/"+uid,{at:Date.now()});toast("Banned")};
+
+// Search + filter
+const allMsgs=msgs.filter(m=>!m.deleted);
+const filtered=showSrch?(searchFilter==="photos"?allMsgs.filter(m=>m.image):searchFilter==="polls"?allMsgs.filter(m=>m.isPoll):searchFilter==="links"?allMsgs.filter(m=>(m.text||"").match(/https?:\/\//)):search?allMsgs.filter(m=>(m.text||"").toLowerCase().includes(search.toLowerCase())||(m.sender||"").toLowerCase().includes(search.toLowerCase())):allMsgs):allMsgs;
+const mc=members.length;
+const pinnedMsg=space.pinned?allMsgs.find(m=>m.id===space.pinned):null;
+const disOpts=[{l:"Forever ♾️",v:0},{l:"1 day",v:86400000},{l:"3 days",v:259200000},{l:"7 days",v:604800000},{l:"14 days",v:1209600000},{l:"30 days",v:2592000000}];
+const images=allMsgs.filter(m=>m.image);
+
+const RX=({m})=>{const rx=m.reactions?Object.entries(m.reactions):[];if(!rx.length)return null;const counts={};rx.forEach(([,v])=>{counts[v]=(counts[v]||0)+1});return<div style={{display:"flex",gap:3,marginTop:3,flexWrap:"wrap"}}>{Object.entries(counts).map(([emoji,ct])=><span key={emoji} onClick={e=>{e.stopPropagation();react(m,emoji)}} style={{fontSize:11,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:10,padding:"1px 6px",cursor:"pointer"}}>{emoji}{ct>1?" "+ct:""}</span>)}</div>};
+
+// Read status for own messages
+const readBy=sp=>{const rb=space.readBy?Object.entries(space.readBy).filter(([k])=>k!==user.id):[];return rb};
+
+return<div style={{height:"100vh",display:"flex",flexDirection:"column",background:"var(--bg)",animation:"slideR .2s ease"}}>
+{/* Header */}
+<div style={{padding:"10px 12px",display:"flex",alignItems:"center",gap:10,borderBottom:"1px solid var(--bd)",background:"var(--pn)",flexShrink:0}}>
+<button onClick={onBack} style={{background:"none",border:"none",color:"var(--t2)",fontSize:18,padding:4}}>←</button>
+<div onClick={()=>setShowMembers(true)} style={{display:"flex",alignItems:"center",gap:10,flex:1,cursor:"pointer"}}><Av name={space.name} size={36}/><div style={{flex:1,minWidth:0}}><div style={{fontSize:14,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{space.emoji?EMOJI_MAP[space.emoji]+" ":""}{space.name}</div><div style={{fontSize:10,color:"var(--t3)"}}>{mc} member{mc!==1?"s":""}{typers.length>0?" · "+typers[0]+" typing...":""}{dis>0?" · ⏱️":""}</div></div></div>
+{isAdmin&&<button onClick={()=>setShowSrch(!showSrch)} style={{background:"none",border:"none",color:showSrch?"var(--ac)":"var(--t2)",fontSize:16,padding:6}}>🔍</button>}
+{isAdmin&&<button onClick={()=>setShowDis(!showDis)} style={{background:"none",border:"none",color:dis?"var(--ac)":"var(--t2)",fontSize:16,padding:6}}>⏱️</button>}
+{isAdmin&&<button onClick={()=>setShowInvite(true)} style={{background:"none",border:"none",color:"var(--t2)",fontSize:16,padding:6}}>🔗</button>}</div>
+
+{/* Search with WhatsApp-style filters */}
+{showSrch&&<div style={{padding:"8px 12px",borderBottom:"1px solid var(--bd)",background:"var(--pn)"}}><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search messages..." autoFocus style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"8px 12px",color:"var(--tx)",fontSize:12,outline:"none",marginBottom:6}}/>
+<div style={{display:"flex",gap:4}}>{[["all","All"],["photos","📷"],["links","🔗"],["polls","📊"]].map(([k,l])=><button key={k} onClick={()=>setSearchFilter(k)} style={{padding:"3px 10px",borderRadius:8,border:searchFilter===k?"1px solid var(--ac)":"1px solid var(--bd)",background:searchFilter===k?"var(--acL)":"transparent",color:searchFilter===k?"var(--ac)":"var(--t3)",fontSize:11,fontWeight:600}}>{l}</button>)}</div></div>}
+
+{/* Disappear */}
+{showDis&&<div style={{padding:"8px 12px",borderBottom:"1px solid var(--bd)",background:"var(--pn)",display:"flex",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,color:"var(--t3)",alignSelf:"center"}}>⏱️</span>{disOpts.map(o=><button key={o.v} onClick={()=>{setDis(o.v);ls.set("dis_"+space.id,o.v);setShowDis(false);toast(o.v?"Vanish after "+o.l:"Messages saved forever ♾️")}} style={{padding:"4px 12px",borderRadius:8,border:dis===o.v?"1px solid var(--ac)":"1px solid var(--bd)",background:dis===o.v?"var(--acL)":"transparent",color:dis===o.v?"var(--ac)":"var(--t2)",fontSize:11,fontWeight:600}}>{o.l}</button>)}</div>}
+
+{/* Pinned banner */}
+{pinnedMsg&&<div onClick={()=>{const el=document.getElementById("msg-"+pinnedMsg.id);el?.scrollIntoView({behavior:"smooth"})}} style={{padding:"6px 12px",borderBottom:"1px solid var(--bd)",background:"var(--sf)",cursor:"pointer",display:"flex",alignItems:"center",gap:8}}><span>📌</span><div style={{flex:1,fontSize:11,color:"var(--t2)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}><b>{pinnedMsg.sender}</b>: {pinnedMsg.text?.slice(0,50)}</div></div>}
+
+{/* Messages */}
+<div style={{flex:1,overflowY:"auto",padding:"12px 12px 4px"}}>
+{filtered.map(m=>{const me=m.senderId===user.id;const canEdit=me&&Date.now()-(m.at||0)<EDIT_WINDOW;const canDel=me&&Date.now()-(m.at||0)<DEL_WINDOW;
+if(m.deleted)return<div key={m.id} style={{textAlign:"center",margin:"6px 0"}}><span style={{fontSize:11,color:"var(--t3)",fontStyle:"italic",background:"var(--sf)",padding:"4px 12px",borderRadius:10}}>🚫 {m.deletedBy||"Someone"} deleted a message</span></div>;
+return<div key={m.id} id={"msg-"+m.id} style={{display:"flex",flexDirection:"column",alignItems:me?"flex-end":"flex-start",marginBottom:8,animation:"msgPop .2s ease"}}>
+{!me&&<span style={{fontSize:10,fontWeight:600,color:"hsl("+hue(m.sender)+",55%,60%)",marginBottom:2,marginLeft:4}}>{m.sender}{space.admins&&space.admins[m.senderId]?" 👑":""}</span>}
+{m.forwarded&&<span style={{fontSize:9,color:"var(--t3)",marginBottom:2,fontStyle:"italic"}}>↗️ Forwarded{m.forwardFrom?" from "+m.forwardFrom:""}</span>}
+{m.replyTo&&<div style={{fontSize:10,color:"var(--t3)",padding:"4px 10px",borderLeft:"2px solid var(--ac)",marginBottom:3,borderRadius:2,maxWidth:240,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>↩ {m.replyTo.sender}: {m.replyTo.text}</div>}
+<div onClick={()=>setCtxMsg(ctxMsg?.id===m.id?null:m)} style={{maxWidth:"75%",padding:"10px 14px",borderRadius:me?"16px 16px 4px 16px":"16px 16px 16px 4px",background:me?"var(--gd)":"var(--sf)",color:me?"#fff":"var(--tx)",fontSize:13,lineHeight:1.5,wordBreak:"break-word",cursor:"pointer"}}>
+{m.image&&<img src={m.image} onClick={e=>{e.stopPropagation();setShowGallery(true)}} alt="" style={{maxWidth:"100%",borderRadius:8,marginBottom:m.text?6:0,cursor:"pointer"}}/>}
+{m.isPoll&&<PollCard poll={m.poll} spaceId={space.id} msgId={m.id} userId={user.id}/>}
+{m.text&&<MsgText text={m.text} members={members}/>}
+<LinkPreview text={m.text}/>
+<div style={{fontSize:9,opacity:.6,marginTop:4,display:"flex",alignItems:"center",gap:4}}>{m.time}{m.edited?" · edited":""}{m.disappearAt?" · ⏱️":""}
+{me&&<span style={{marginLeft:4}}>{m.read?"✓✓":"✓"}</span>}</div>
+</div>
+<RX m={m}/>
+
+{/* Context actions */}
+{ctxMsg?.id===m.id&&<div style={{display:"flex",gap:3,marginTop:3,animation:"fadeUp .1s ease",flexWrap:"wrap"}}>
+{QR.map(e=><button key={e} onClick={()=>react(m,e)} style={{fontSize:16,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:10,padding:"2px 6px"}}>{e}</button>)}
+<button onClick={()=>{setReply(m);setCtxMsg(null);inRef.current?.focus()}} style={{fontSize:10,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:8,padding:"4px 10px",color:"var(--t2)"}}>↩ Reply</button>
+<button onClick={()=>forward(m)} style={{fontSize:10,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:8,padding:"4px 10px",color:"var(--t2)"}}>↗️ Forward</button>
+<button onClick={()=>bookmark(m)} style={{fontSize:10,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:8,padding:"4px 10px",color:"var(--wn)"}}>🔖</button>
+{canEdit&&<button onClick={()=>{setEditMsg(m);setText(m.text||"");setCtxMsg(null);inRef.current?.focus()}} style={{fontSize:10,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:8,padding:"4px 10px",color:"var(--t2)"}}>✏️</button>}
+{(canDel||isAdmin)&&<button onClick={()=>{delMsg(m);setCtxMsg(null)}} style={{fontSize:10,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:8,padding:"4px 10px",color:"var(--dn)"}}>🗑️</button>}
+{isAdmin&&<button onClick={()=>pinMsg(m)} style={{fontSize:10,background:"var(--sf)",border:"1px solid var(--bdL)",borderRadius:8,padding:"4px 10px",color:"var(--wn)"}}>{m.id===space.pinned?"Unpin":"📌"}</button>}
+</div>}
+</div>})}
+
+{typers.length>0&&<div style={{marginBottom:4,marginLeft:4}}><Typing/><span style={{fontSize:10,color:"var(--t3)",marginLeft:6}}>{typers.join(", ")} typing...</span></div>}
+<div ref={endRef}/>
+</div>
+
+{/* Reply/Edit bar */}
+{(reply||editMsg)&&<div style={{padding:"6px 12px",borderTop:"1px solid var(--bd)",background:"var(--pn)",display:"flex",alignItems:"center",gap:8}}><div style={{flex:1,fontSize:11,color:"var(--t2)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{editMsg?"✏️ Editing":"↩ "+reply?.sender}: {(editMsg||reply)?.text?.slice(0,40)}</div><button onClick={()=>{setReply(null);setEditMsg(null);setText("")}} style={{background:"none",border:"none",color:"var(--t3)",fontSize:14}}>✕</button></div>}
+
+{/* Input bar — hidden if admin-only mode and not admin */}
+{isAdminOnly?<div style={{padding:"12px",textAlign:"center",borderTop:"1px solid var(--bd)",background:"var(--pn)"}}><span style={{fontSize:12,color:"var(--t3)"}}>🔒 Only admins can send messages</span></div>
+:<div style={{padding:"8px 12px",borderTop:"none",background:"var(--gd)",display:"flex",gap:6,alignItems:"center",flexShrink:0}}>
+<button onClick={()=>setShowPoll(true)} style={{background:"none",border:"none",padding:4,flexShrink:0}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
+<button onClick={()=>imgRef.current?.click()} style={{background:"none",border:"none",padding:4,flexShrink:0}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+<input type="file" ref={imgRef} accept="image/*" onChange={sendImg} style={{display:"none"}}/>
+<input ref={inRef} value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}}} placeholder={editMsg?"Edit...":"Type a message..."} autoFocus style={{flex:1,background:"rgba(255,255,255,.9)",border:"none",borderRadius:20,padding:"9px 14px",color:"var(--tx)",fontSize:13,outline:"none"}}/>
+<button onClick={send} disabled={!text.trim()} style={{width:34,height:34,borderRadius:50,border:"none",background:"rgba(255,255,255,.9)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><svg width="16" height="16" viewBox="0 0 24 24" fill="var(--ac)"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div>}
+
+{/* Forward picker */}
+{showForward&&<Mod onClose={()=>setShowForward(null)}><h3 style={{fontSize:16,fontWeight:700,marginBottom:12}}>↗️ Forward to</h3>{spaces.filter(sp=>sp.members&&Object.values(sp.members).some(m=>m.id===user.id)&&sp.id!==space.id).map(sp=><div key={sp.id} onClick={async()=>{const mid=mkid();await fb.set("spaces/"+sp.id+"/messages/"+mid,{id:mid,senderId:user.id,sender:user.nickname||user.name,text:showForward.text||"",image:showForward.image||null,time:ts(),at:Date.now(),forwarded:true,forwardFrom:showForward.sender,reactions:{}});toast("↗️ Forwarded to "+sp.name);setShowForward(null)}} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 8px",borderRadius:10,cursor:"pointer",borderBottom:"1px solid var(--bdL)"}}><Av name={sp.name} size={32}/><span style={{fontSize:13,fontWeight:500}}>{sp.name}</span></div>)}</Mod>}
+
+{/* Poll */}
+{showPoll&&<PollCreator spaceId={space.id} user={user} onClose={()=>setShowPoll(false)} toast={toast} dis={dis}/>}
+
+{/* Photo gallery */}
+{showGallery&&<Mod onClose={()=>setShowGallery(false)}><h3 style={{fontSize:16,fontWeight:700,marginBottom:12}}>📷 Photos ({images.length})</h3><div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:4}}>{images.map(m=><img key={m.id} src={m.image} alt="" style={{width:"100%",aspectRatio:"1",objectFit:"cover",borderRadius:8}}/>)}</div>{images.length===0&&<p style={{color:"var(--t3)",fontSize:12,textAlign:"center",padding:20}}>No photos yet</p>}</Mod>}
+
+{/* Invite link + group management */}
+{showInvite&&<Mod onClose={()=>setShowInvite(false)}><h3 style={{fontSize:16,fontWeight:700,marginBottom:12}}>🔗 Invite & Settings</h3>
+{space.inviteCode&&<div style={{background:"var(--sf)",borderRadius:12,padding:"12px",marginBottom:12}}><div style={{fontSize:11,color:"var(--t3)",marginBottom:4}}>Share this code to invite</div><div style={{fontSize:20,fontWeight:800,letterSpacing:4,textAlign:"center",color:"var(--ac)"}}>{space.inviteCode}</div></div>}
+<div style={{marginBottom:12}}><div style={{fontSize:12,fontWeight:600,marginBottom:6}}>Admin Controls</div>
+<div onClick={async()=>{await fb.patch("spaces/"+space.id,{adminOnly:!space.adminOnly});toast(space.adminOnly?"Everyone can chat":"Admin-only chat")}} style={{display:"flex",alignItems:"center",gap:10,padding:"10px",borderRadius:10,cursor:"pointer",border:"1px solid var(--bdL)",marginBottom:4}}><span>{space.adminOnly?"🔓":"🔒"}</span><div style={{flex:1,fontSize:12}}>{space.adminOnly?"Open chat to all":"Restrict to admins only"}</div></div>
+</div>
+<div style={{fontSize:12,fontWeight:600,marginBottom:6}}>Members</div>
+{members.map(m=><div key={m.id} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid var(--bdL)"}}><Av name={m.name} src={m.photo} size={32}/><div style={{flex:1}}><span style={{fontSize:12,fontWeight:500}}>{m.name}</span>{(space.admins?.[m.id]||m.id===space.admin)&&<span style={{fontSize:9,color:"var(--ac)",fontWeight:700,marginLeft:6}}>👑 ADMIN</span>}</div>
+{isAdmin&&m.id!==user.id&&m.id!==space.admin&&<div style={{display:"flex",gap:4}}>
+{!space.admins?.[m.id]&&<button onClick={()=>promoteAdmin(m.id)} style={{fontSize:9,padding:"3px 8px",borderRadius:6,border:"1px solid var(--ac)",background:"transparent",color:"var(--ac)"}}>👑</button>}
+<button onClick={()=>banUser(m.id)} style={{fontSize:9,padding:"3px 8px",borderRadius:6,border:"1px solid var(--dn)",background:"transparent",color:"var(--dn)"}}>Ban</button>
+</div>}</div>)}
+{space.admin===user.id&&<div style={{marginTop:12,padding:12,borderRadius:12,border:"1px solid var(--dn)",background:"rgba(232,68,68,.05)"}}><div style={{fontSize:12,fontWeight:700,color:"var(--dn)",marginBottom:4}}>⚠️ Danger Zone</div><p style={{fontSize:11,color:"var(--t3)",marginBottom:8}}>Permanently delete this {space.type} and ALL data.</p><button onClick={async()=>{if(window.confirm("DELETE \""+space.name+"\"?\n\nThis will erase ALL messages and data. Cannot be undone.")){await fb.del("spaces/"+space.id);toast("Deleted forever");onBack()}}} style={{width:"100%",padding:10,borderRadius:10,border:"none",background:"var(--dn)",color:"#fff",fontSize:12,fontWeight:700}}>🗑️ Delete Forever</button></div>}
+</Mod>}
+
+{/* Members panel (non-admin view) */}
+{showMembers&&!showInvite&&<Mod onClose={()=>setShowMembers(false)}><div style={{textAlign:"center",marginBottom:12}}>{space.emoji&&<span style={{fontSize:32}}>{EMOJI_MAP[space.emoji]}</span>}<h3 style={{fontSize:18,fontWeight:700,marginTop:4}}>{space.name}</h3>{space.desc&&<p style={{fontSize:12,color:"var(--t2)",marginTop:4}}>{space.desc}</p>}{space.rules&&<div style={{background:"var(--sf)",borderRadius:10,padding:"10px",marginTop:8,textAlign:"left"}}><div style={{fontSize:10,fontWeight:700,color:"var(--wn)",marginBottom:4}}>📋 RULES</div><p style={{fontSize:11,color:"var(--t2)",lineHeight:1.5}}>{space.rules}</p></div>}</div>
+<div style={{fontSize:11,color:"var(--t3)",fontWeight:700,letterSpacing:1,marginBottom:8}}>MEMBERS · {mc}</div>{members.map(m=><div key={m.id} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid var(--bdL)"}}><Av name={m.name} src={m.photo} size={32}/><div style={{flex:1}}><span style={{fontSize:12,fontWeight:500}}>{m.name}</span>{(space.admins?.[m.id]||m.id===space.admin)&&<span style={{fontSize:9,color:"var(--ac)",fontWeight:700,marginLeft:6}}>👑</span>}</div></div>)}
+{space.type==="group"&&!members.some(m=>m.id===user.id)&&<button onClick={async()=>{await fb.set("spaces/"+space.id+"/joinRequests/"+user.id,{name:user.nickname||user.name,photo:user.photo,at:Date.now()});toast("Request sent!")}} style={{width:"100%",marginTop:12,padding:11,borderRadius:12,border:"none",background:"var(--gd)",color:"#fff",fontSize:13,fontWeight:700}}>Request to Join</button>}
+{space.admin!==user.id&&members.some(m=>m.id===user.id)&&<button onClick={async()=>{if(window.confirm("Leave \""+space.name+"\"?")){await fb.del("spaces/"+space.id+"/members/"+user.id);toast("Left");onBack()}}} style={{width:"100%",marginTop:8,padding:11,borderRadius:12,border:"1px solid var(--dn)",background:"transparent",color:"var(--dn)",fontSize:13,fontWeight:700}}>🚪 Leave {space.type==="group"?"Group":"Community"}</button>}
+</Mod>}
+</div>}
+
+function PollCard({poll,spaceId,msgId,userId}){const opts=poll?.options||[];const total=opts.reduce((s,o)=>(o.votes||[]).length+s,0);const myVote=opts.findIndex(o=>(o.votes||[]).includes(userId));
+const vote=async idx=>{const updated=[...opts];if(myVote>=0)updated[myVote]={...updated[myVote],votes:(updated[myVote].votes||[]).filter(v=>v!==userId)};if(idx!==myVote)updated[idx]={...updated[idx],votes:[...(updated[idx].votes||[]),userId]};await fb.set("spaces/"+spaceId+"/messages/"+msgId+"/poll/options",updated)};
+return<div style={{marginTop:4}} onClick={e=>e.stopPropagation()}><div style={{fontSize:13,fontWeight:700,marginBottom:6}}>📊 {poll.question}</div>{opts.map((o,i)=>{const vc=(o.votes||[]).length;const pct=total?Math.round(vc/total*100):0;const voted=myVote===i;return<div key={i} onClick={()=>vote(i)} style={{position:"relative",padding:"8px 10px",borderRadius:8,border:voted?"1px solid var(--ac)":"1px solid var(--bdL)",marginBottom:4,cursor:"pointer",overflow:"hidden"}}><div style={{position:"absolute",left:0,top:0,bottom:0,width:pct+"%",background:voted?"var(--acL)":"rgba(255,255,255,.03)",borderRadius:8}}/><div style={{position:"relative",display:"flex",justifyContent:"space-between"}}><span style={{fontSize:12,fontWeight:voted?600:400}}>{voted?"✓ ":""}{o.text}</span><span style={{fontSize:11,color:"var(--t3)",fontWeight:600}}>{pct}%</span></div></div>})}<div style={{fontSize:10,color:"var(--t3)",marginTop:2}}>{total} vote{total!==1?"s":""}</div></div>}
+
+function PollCreator({spaceId,user,onClose,toast,dis}){const[q,setQ]=useState("");const[opts,setOpts]=useState(["",""]);const ok=q.trim()&&opts.filter(o=>o.trim()).length>=2;
+const go=async()=>{if(!ok)return;const mid=mkid();const m={id:mid,senderId:user.id,sender:user.nickname||user.name,text:"",time:ts(),at:Date.now(),isPoll:true,poll:{question:q.trim(),options:opts.filter(o=>o.trim()).map(t=>({text:t.trim(),votes:[]}))},reactions:{}};if(dis>0)m.disappearAt=Date.now()+dis;await fb.set("spaces/"+spaceId+"/messages/"+mid,m);toast("📊 Poll created!");onClose()};
+return<Mod onClose={onClose}><h3 style={{fontSize:16,fontWeight:700,marginBottom:12}}>📊 Create Poll</h3>
+<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Ask a question..." style={{width:"100%",background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:10,padding:"10px 12px",color:"var(--tx)",fontSize:13,outline:"none",marginBottom:10}}/>
+{opts.map((o,i)=><div key={i} style={{display:"flex",gap:5,marginBottom:5}}><input value={o} onChange={e=>{const n=[...opts];n[i]=e.target.value;setOpts(n)}} placeholder={"Option "+(i+1)} style={{flex:1,background:"var(--sf)",border:"1px solid var(--bd)",borderRadius:8,padding:"8px 10px",color:"var(--tx)",fontSize:12,outline:"none"}}/>{opts.length>2&&<button onClick={()=>setOpts(opts.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:"var(--dn)",fontSize:14}}>✕</button>}</div>)}
+{opts.length<8&&<button onClick={()=>setOpts([...opts,""])} style={{width:"100%",padding:7,borderRadius:8,border:"1px dashed var(--bd)",background:"transparent",color:"var(--t3)",fontSize:12,marginBottom:12}}>+ Add</button>}
+<button onClick={go} disabled={!ok} style={{width:"100%",padding:11,borderRadius:12,border:"none",background:ok?"var(--gd)":"var(--sf)",color:ok?"var(--bg)":"var(--t3)",fontSize:13,fontWeight:700}}>Create</button></Mod>}
+/* ═══ MAIN APP ═══ */
+function Bubble(){
+const[user,setUser]=useState(ls.get("user",null));
+const[step,setStep]=useState(user&&ls.get("onboarded",false)?"home":"auth");
+const[chat,setChat]=useState(null);const[toastM,setToastM]=useState(null);
+const[spaces,setSpaces]=useState([]);const[profileView,setProfileView]=useState(null);
+const[showNotifs,setShowNotifs]=useState(false);const[showBookmarks,setShowBookmarks]=useState(false);
+const[offline,setOffline]=useState(!navigator.onLine);
+useEffect(()=>{const on=()=>setOffline(false);const off=()=>setOffline(true);window.addEventListener("online",on);window.addEventListener("offline",off);return()=>{window.removeEventListener("online",on);window.removeEventListener("offline",off)}},[]);
+const toast=m=>setToastM(m);
+
+// Dark mode — persist across ALL screens
+useEffect(()=>{document.documentElement.setAttribute("data-theme",ls.get("dark",false)?"dark":"")},[]);
+
+// Global space polling
+useEffect(()=>{if(step!=="home"&&step!=="chat")return;const poll=async()=>{const d=await fb.get("spaces");if(d)setSpaces(Object.values(d).filter(s=>s&&s.name))};poll();const t=setInterval(poll,3000);return()=>clearInterval(t)},[step]);
+
+// Online presence
+useEffect(()=>{if(!user)return;fb.patch("users/"+user.id,{online:true,lastSeen:Date.now()});const t=setInterval(()=>fb.patch("users/"+user.id,{online:true,lastSeen:Date.now()}),10000);const off=()=>fb.patch("users/"+user.id,{online:false,lastSeen:Date.now()});window.addEventListener("beforeunload",off);return()=>{clearInterval(t);off();window.removeEventListener("beforeunload",off)}},[user]);
+
+// Auto-join "All Users" community on first login
+useEffect(()=>{if(!user||!ls.get("onboarded",false))return;(async()=>{const d=await fb.get("spaces");if(!d)return;const allComm=Object.values(d).find(s=>s.name==="All Users"&&s.type==="community");if(allComm&&allComm.members&&!allComm.members[user.id]){await fb.set("spaces/"+allComm.id+"/members/"+user.id,{id:user.id,name:user.nickname||user.name,photo:user.photo||null,joinedAt:Date.now()})}})()},[user,step]);
+
+const login=async u=>{const ex=await fb.get("users/"+u.id);if(ex&&ex.nickname){const full={...u,...ex};setUser(full);window._bubbleUser=full;ls.set("user",full);setStep("home");ls.set("onboarded",true);return}setUser(u);window._bubbleUser=u;ls.set("user",u);setStep("nickname")};
+const nick=async n=>{const u={...user,nickname:n};setUser(u);window._bubbleUser=u;ls.set("user",u);await fb.patch("users/"+u.id,{nickname:n,name:u.name,email:u.email,photo:u.photo});setStep("phone")};
+const phone=async ph=>{if(ph)await fb.patch("users/"+user.id,{phone:ph});setStep("interests")};
+const interests=async list=>{await fb.patch("users/"+user.id,{interests:list});setStep("welcome")};
+const tourDone=()=>{ls.set("onboarded",true);setStep("home")};
+const logout=()=>{if(user)fb.patch("users/"+user.id,{online:false});ls.del("user");ls.del("onboarded");setUser(null);setStep("auth")};
+
+if(step==="auth")return<AuthScreen onLogin={login}/>;
+if(step==="nickname")return<NicknameScreen onDone={nick}/>;
+if(step==="phone")return<PhoneScreen onDone={phone}/>;
+if(step==="interests")return<InterestsScreen onDone={interests}/>;
+if(step==="welcome")return<WelcomeScreen name={user.nickname||user.name} onDone={()=>setStep("tour")}/>;
+if(step==="tour")return<TourScreen onDone={tourDone} spaces={spaces}/>;
+
+// Offline banner
+const OfflineBanner=()=>offline?<div style={{position:"fixed",top:0,left:0,right:0,padding:"8px",background:"var(--dn)",color:"#fff",textAlign:"center",fontSize:12,fontWeight:600,zIndex:9999}}>📡 No internet — messages won't send</div>:null;
+
+// Notifications view
+if(showNotifs)return<><OfflineBanner/><NotifsPanel user={user} spaces={spaces} onClose={()=>setShowNotifs(false)} onOpen={sp=>{setChat(sp);setShowNotifs(false)}}/>{toastM&&<Toast m={toastM} done={()=>setToastM(null)}/>}</>;
+
+// Bookmarks view
+if(showBookmarks){const bks=ls.get("bookmarks_"+user.id,[]);return<div style={{height:"100vh",display:"flex",flexDirection:"column",background:"var(--bg)",animation:"slideR .2s ease"}}><div style={{padding:"13px 16px",borderBottom:"1px solid var(--bd)",background:"var(--pn)",display:"flex",alignItems:"center",gap:8}}><button onClick={()=>setShowBookmarks(false)} style={{background:"none",border:"none",color:"var(--t2)",fontSize:18,padding:4}}>←</button><h2 style={{fontSize:17,fontWeight:700,flex:1}}>🔖 Bookmarks</h2></div><div style={{flex:1,overflowY:"auto",padding:12}}>{bks.length===0?<div style={{textAlign:"center",padding:40}}><div style={{fontSize:32,marginBottom:8}}>🔖</div><p style={{color:"var(--t2)",fontSize:13}}>No bookmarks yet</p><p style={{color:"var(--t3)",fontSize:11,marginTop:4}}>Tap a message → 🔖 to save it</p></div>:bks.map((b,i)=><div key={i} style={{background:"var(--pn)",border:"1px solid var(--bdL)",borderRadius:12,padding:12,marginBottom:6}}><div style={{color:"var(--ac)",fontSize:11,fontWeight:600,marginBottom:4}}>{b.sender} · {b.space}</div><p style={{color:"var(--tx)",fontSize:12}}>{b.text}</p><div style={{color:"var(--t3)",fontSize:10,marginTop:4,display:"flex",justifyContent:"space-between"}}><span>{b.time}</span><button onClick={()=>{let bk=ls.get("bookmarks_"+user.id,[]);bk=bk.filter(x=>x.id!==b.id);ls.set("bookmarks_"+user.id,bk);toast("Removed")}} style={{background:"none",border:"none",color:"var(--dn)",fontSize:10}}>Remove</button></div></div>)}</div></div>}
+
+// Chat view
+if(chat)return<><OfflineBanner/><ChatScreen space={chat} user={user} onBack={()=>setChat(null)} toast={toast} spaces={spaces}/>{profileView&&<ProfileView uid={profileView} user={user} onClose={()=>setProfileView(null)} toast={toast}/>}{toastM&&<Toast m={toastM} done={()=>setToastM(null)}/>}</>;
+
+// Home
+return<><OfflineBanner/><HomeScreen user={user} spaces={spaces} onOpen={setChat} onLogout={logout} toast={toast} onProfile={id=>setProfileView(id)} onNotifs={()=>setShowNotifs(true)}/>
+{profileView&&<ProfileView uid={profileView} user={user} onClose={()=>setProfileView(null)} toast={toast}/>}
+{toastM&&<Toast m={toastM} done={()=>setToastM(null)}/>}</>;
+}
+class ErrBoundary extends React.Component{constructor(p){super(p);this.state={err:null}}static getDerivedStateFromError(e){return{err:e?.message||"Unknown error"}}componentDidCatch(e,i){console.error("Bubble crash:",e,i)}render(){if(this.state.err)return React.createElement("div",{style:{height:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"#f5f9f7",gap:16,padding:20}},React.createElement("span",{style:{fontSize:64}},"\ud83d\ude35"),React.createElement("p",{style:{color:"#1a2e24",fontSize:18,fontWeight:700}},"Something went wrong"),React.createElement("p",{style:{color:"#7a9a8a",fontSize:13,textAlign:"center",maxWidth:300}},this.state.err),React.createElement("button",{onClick:function(){window.location.reload()},style:{padding:"14px 32px",borderRadius:14,border:"none",background:"linear-gradient(135deg,#00d4a1,#00ccdd)",color:"#fff",fontSize:15,fontWeight:700,cursor:"pointer"}},"Reload App"));return this.props.children}}
+ReactDOM.render(<ErrBoundary><Bubble/></ErrBoundary>,document.getElementById("root"));
+</script></body></html>
